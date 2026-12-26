@@ -78,6 +78,7 @@
                     <!-- LEFT: INTERACTIVE DROPZONE & FORENSICS CANVAS -->
                     <div class="panel-card drop-panel" id="upload-area">
                         <input type="file" id="image-input" accept="image/png, image/jpeg, image/webp" hidden>
+                        <input type="file" id="batch-input" accept="image/png, image/jpeg, image/webp" multiple hidden>
 
                         <div class="panel-header">
                             <span class="mono-tag">INPUT // DROP, BROWSE, PASTE OR URL</span>
@@ -103,6 +104,9 @@
                                 <button type="button" class="btn-neon" id="select-image">
                                     <span>Select Image</span>
                                     <span class="btn-arrow">→</span>
+                                </button>
+                                <button type="button" class="btn-subtle" id="select-batch">
+                                    Batch Scan (Multi)
                                 </button>
                             </div>
                             <form class="url-scan-form" id="url-scan-form">
@@ -181,6 +185,30 @@
 
                         <!-- RESULT STATE -->
                         <div class="verdict-live" id="analysis-result" hidden></div>
+
+                        <!-- BATCH SCAN RESULTS -->
+                        <div class="batch-panel" id="batch-panel" hidden>
+                            <div class="batch-head">
+                                <span class="mono-tag" id="batch-status">BATCH SCAN // 0 / 0</span>
+                                <button type="button" class="btn-subtle batch-export-btn" id="batch-export-csv" hidden>
+                                    Export CSV ↓
+                                </button>
+                            </div>
+                            <div class="batch-table-wrap">
+                                <table class="batch-table">
+                                    <thead>
+                                        <tr>
+                                            <th>File</th>
+                                            <th>Verdict</th>
+                                            <th>AI %</th>
+                                            <th>CLIP %</th>
+                                            <th>Provenance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="batch-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
 
                         <!-- SESSION HISTORY STRIP -->
                         <div class="history-strip" id="history-strip" hidden>

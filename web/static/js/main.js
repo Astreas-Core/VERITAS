@@ -135,6 +135,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const uploadArea = document.getElementById("upload-area");
     const imageInput = document.getElementById("image-input");
     const selectButton = document.getElementById("select-image");
+    const batchInput = document.getElementById("batch-input");
+    const selectBatchBtn = document.getElementById("select-batch");
+    const batchPanel = document.getElementById("batch-panel");
+    const batchStatus = document.getElementById("batch-status");
+    const batchTbody = document.getElementById("batch-tbody");
+    const batchExportBtn = document.getElementById("batch-export-csv");
     const emptyState = document.getElementById("upload-empty-state");
     const previewContainer = document.getElementById("image-preview-container");
     const previewFrame = document.getElementById("preview-frame");
@@ -321,6 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function loadFile(file) {
         if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) return;
+        if (batchPanel) batchPanel.hidden = true;
         selectedFile = file;
         const reader = new FileReader();
         reader.onload = (ev) => setPreviewDataURL(ev.target.result, file.name || "pasted-image.png");
@@ -449,6 +456,84 @@ document.addEventListener("DOMContentLoaded", () => {
             chip.innerHTML = `<img src="${currentDataURL}" alt=""><span>${isAI ? "AI" : "REAL"} · ${mainPct.toFixed(0)}%</span>`;
             historyItems.prepend(chip);
         }
+    }
+
+    let batchResults = [];
+
+    async function runBatchScan(files) {
+        const valid = [...files].filter((f) => ["image/jpeg", "image/png", "image/webp"].includes(f.type)).slice(0, 25);
+        if (!valid.length || !batchPanel) return;
+
+        batchResults = [];
+        batchTbody.replaceChildren();
+        verdictIdle.hidden = true;
+        resultContainer.hidden = true;
+        batchPanel.hidden = false;
+        batchExportBtn.hidden = true;
+
+        for (let i = 0; i < valid.length; i++) {
+            const file = valid[i];
+            batchStatus.textContent = `BATCH SCAN // ${i + 1} / ${valid.length} (${file.name})`;
+            const fd = new FormData();
+            fd.append("image", file);
+            try {
+                const res = await fetch("/api/analyze", { method: "POST", body: fd });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const isAI = data.prediction === "AI_GENERATED";
+                    const clipScore = data.models?.clip_vit_b16 ?? 0;
+                    const prov = data.metadata?.provenance?.status || "NONE";
+                    const rowObj = {
+                        filename: file.name,
+                        prediction: data.prediction,
+                        ai_probability: data.ai_probability,
+                        real_probability: data.real_probability,
+                        clip_ai_probability: clipScore,
+                        provenance: prov,
+                    };
+                    batchResults.push(rowObj);
+
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td title="${file.name}">${file.name.slice(0, 20)}</td>
+                        <td><span class="batch-tag ${isAI ? "ai" : "real"}">${isAI ? "AI" : "REAL"}</span></td>
+                        <td>${Number(data.ai_probability).toFixed(1)}%</td>
+                        <td>${Number(clipScore).toFixed(1)}%</td>
+                        <td>${prov}</td>
+                    `;
+                    batchTbody.appendChild(tr);
+                }
+            } catch {
+                // Skip failed file in batch
+            }
+        }
+        batchStatus.textContent = `BATCH COMPLETE // ${batchResults.length} SCANNED`;
+        if (batchResults.length) batchExportBtn.hidden = false;
+    }
+
+    if (selectBatchBtn && batchInput) {
+        selectBatchBtn.addEventListener("click", () => batchInput.click());
+        batchInput.addEventListener("change", () => {
+            if (batchInput.files.length) runBatchScan(batchInput.files);
+            batchInput.value = "";
+        });
+    }
+
+    if (batchExportBtn) {
+        batchExportBtn.addEventListener("click", () => {
+            if (!batchResults.length) return;
+            const header = "filename,prediction,ai_probability,real_probability,clip_ai_probability,provenance";
+            const lines = batchResults.map((r) =>
+                `"${r.filename.replace(/"/g, '""')}",${r.prediction},${r.ai_probability},${r.real_probability},${r.clip_ai_probability},${r.provenance}`
+            );
+            const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "veritas_batch_results.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+        });
     }
 
     selectButton.addEventListener("click", () => imageInput.click());

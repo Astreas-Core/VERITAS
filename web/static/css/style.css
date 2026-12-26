@@ -1414,6 +1414,75 @@ kbd {
 
 .tl-expand-hint { color: var(--muted); font-size: 0.64rem; }
 
+/* BATCH SCAN TABLE */
+.drop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.batch-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.batch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.batch-export-btn {
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+}
+
+.batch-table-wrap {
+    max-height: 360px;
+    overflow: auto;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--card-soft);
+}
+
+.batch-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-align: left;
+}
+
+.batch-table th,
+.batch-table td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--card-border);
+    white-space: nowrap;
+}
+
+.batch-table th {
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    color: var(--muted);
+    font-size: 0.66rem;
+}
+
+.batch-tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.64rem;
+    font-weight: 700;
+}
+
+.batch-tag.ai { background: rgba(244, 63, 94, 0.14); color: var(--coral); }
+.batch-tag.real { background: rgba(16, 185, 129, 0.14); color: var(--mint); }
+
 @media (max-width: 980px) {
     .timeline-top { grid-template-columns: 1fr; }
     .timeline-grid::before { left: 16px; }
