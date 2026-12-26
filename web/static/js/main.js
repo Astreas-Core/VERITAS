@@ -372,9 +372,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const models = data.models || {};
         const modelRows = [
-            ["CLIP ViT-B/16 (65%)", models.clip_vit_b16],
-            ["EfficientNet-B0 (17.5%)", models.efficientnet_b0],
-            ["ViT-Tiny (17.5%)", models.vit_tiny],
+            ["Modern AI ViT (40%)", models.modern_ai],
+            ["CLIP ViT-B/16 (39%)", models.clip_vit_b16],
+            ["EfficientNet-B0 (10.5%)", models.efficientnet_b0],
+            ["ViT-Tiny (10.5%)", models.vit_tiny],
         ]
             .filter(([, v]) => typeof v === "number")
             .map(([name, val]) => `

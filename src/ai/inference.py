@@ -8,6 +8,7 @@ import torch.nn.functional as F
 from PIL import Image
 
 from torchvision import transforms
+from transformers import AutoImageProcessor, AutoModelForImageClassification
 
 from models.image_detection.clip_detector import CLIPDetector
 from models.image_detection.efficientnet_detector import EfficientNetDetector
@@ -30,10 +31,12 @@ CLIP_CHECKPOINT = (
     PROJECT_ROOT / "models/checkpoints/clip_vit_b16_finetuned.pth"
 )
 
-# Validated v4 3-model ensemble configuration (with Flux & face portraits).
-EFF_WEIGHT = 0.1750
-VIT_WEIGHT = 0.1750
-CLIP_WEIGHT = 0.6500
+# Validated v5 4-model ensemble configuration (CLIP + EfficientNet + ViT + Modern AI Specialist).
+EFF_WEIGHT = 0.1050
+VIT_WEIGHT = 0.1050
+CLIP_WEIGHT = 0.3900
+MODERN_AI_WEIGHT = 0.4000
+MODERN_AI_MODEL_ID = "haywoodsloan/ai-image-detector-dev-deploy"
 ENSEMBLE_THRESHOLD = 0.3600
 
 IMAGE_TRANSFORM = validation_transforms
@@ -115,9 +118,22 @@ class VeritasInference:
         self.vit.eval()
         self.clip.eval()
 
+        self.modern_ai_proc = AutoImageProcessor.from_pretrained(MODERN_AI_MODEL_ID)
+        self.modern_ai = (
+            AutoModelForImageClassification.from_pretrained(MODERN_AI_MODEL_ID)
+            .to(DEVICE)
+            .eval()
+        )
+        id2label = getattr(self.modern_ai.config, "id2label", {0: "artificial", 1: "real"})
+        self.modern_ai_idx = next(
+            (int(k) for k, v in id2label.items() if "artif" in str(v).lower() or "ai" in str(v).lower()),
+            0,
+        )
+
         print("EfficientNet-B0 loaded.")
         print("ViT-Tiny loaded.")
         print("CLIP ViT-B/16 loaded.")
+        print("Modern AI Specialist loaded.")
         print("VERITAS inference service ready.")
 
     def _compute_clip_saliency(self, tensor: torch.Tensor, target_class: int) -> str | None:
@@ -186,13 +202,16 @@ class VeritasInference:
             vit_prob = F.softmax(vit_output, dim=1).mean(dim=0, keepdim=True)
             clip_prob = F.softmax(clip_output, dim=1).mean(dim=0, keepdim=True)
 
-            ensemble_prob = (
-                EFF_WEIGHT * eff_prob +
-                VIT_WEIGHT * vit_prob +
-                CLIP_WEIGHT * clip_prob
-            )
+            modern_inputs = self.modern_ai_proc(images=image, return_tensors="pt").to(DEVICE)
+            modern_probs = F.softmax(self.modern_ai(**modern_inputs).logits, dim=-1)
+            modern_ai_val = modern_probs[0, self.modern_ai_idx].item()
 
-            ai_probability = ensemble_prob[0, 1].item()
+            ai_probability = (
+                EFF_WEIGHT * eff_prob[0, 1].item()
+                + VIT_WEIGHT * vit_prob[0, 1].item()
+                + CLIP_WEIGHT * clip_prob[0, 1].item()
+                + MODERN_AI_WEIGHT * modern_ai_val
+            )
 
             prediction = (
                 "AI_GENERATED"
@@ -215,6 +234,7 @@ class VeritasInference:
             "threshold": ENSEMBLE_THRESHOLD,
             "device": str(DEVICE),
             "models": {
+                "modern_ai": round(modern_ai_val * 100, 2),
                 "clip_vit_b16": round(clip_prob[0, 1].item() * 100, 2),
                 "efficientnet_b0": round(eff_prob[0, 1].item() * 100, 2),
                 "vit_tiny": round(vit_prob[0, 1].item() * 100, 2),

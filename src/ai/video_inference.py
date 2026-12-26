@@ -71,11 +71,12 @@ class VeritasVideoInference:
             eff_prob = F.softmax(self.svc.efficientnet(tensors), dim=1)[:, 1]
             vit_prob = F.softmax(self.svc.vit(tensors), dim=1)[:, 1]
             clip_prob = F.softmax(self.svc.clip(tensors), dim=1)[:, 1]
+            base_sum = EFF_WEIGHT + VIT_WEIGHT + CLIP_WEIGHT
             ens_prob = (
                 EFF_WEIGHT * eff_prob
                 + VIT_WEIGHT * vit_prob
                 + CLIP_WEIGHT * clip_prob
-            )
+            ) / base_sum
         return (
             ens_prob.detach().cpu().numpy() * 100.0,
             clip_prob.detach().cpu().numpy() * 100.0,
