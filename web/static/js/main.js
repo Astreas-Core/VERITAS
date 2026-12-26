@@ -593,6 +593,34 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
     }
 
+    function startVideoLoader(titleText) {
+        verdictIdle.hidden = true;
+        resultContainer.hidden = true;
+        if (batchPanel) batchPanel.hidden = true;
+        videoResult.hidden = false;
+        videoResult.innerHTML = `
+            <div class="video-loader">
+                <div class="radar-ring">
+                    <div class="eq-bars"><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+                <h3>${titleText}</h3>
+                <p id="video-loader-step">EXTRACTING MEDIA STREAM…</p>
+            </div>
+        `;
+        const steps = [
+            "EXTRACTING MEDIA STREAM…",
+            "DECODING 12 EVENLY SPACED FRAMES…",
+            "RUNNING 3-BACKBONE GPU INFERENCE…",
+            "COMPUTING TEMPORAL FLICKER & CONSISTENCY…"
+        ];
+        let idx = 0;
+        return setInterval(() => {
+            idx = (idx + 1) % steps.length;
+            const el = document.getElementById("video-loader-step");
+            if (el) el.textContent = steps[idx];
+        }, 900);
+    }
+
     if (reelForm) {
         reelForm.addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -602,11 +630,7 @@ document.addEventListener("DOMContentLoaded", () => {
             reelBtn.disabled = true;
             reelBtn.textContent = "Fetching…";
 
-            verdictIdle.hidden = true;
-            resultContainer.hidden = true;
-            if (batchPanel) batchPanel.hidden = true;
-            videoResult.hidden = false;
-            videoResult.innerHTML = `<div class="mono-tag">DOWNLOADING REEL &amp; RUNNING TEMPORAL DEEPFAKE SCAN…</div>`;
+            const timer = startVideoLoader("Analyzing Social Reel");
 
             try {
                 const res = await fetch("/api/analyze-reel", {
@@ -615,13 +639,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     body: JSON.stringify({ url }),
                 });
                 const d = await res.json();
+                clearInterval(timer);
                 if (!res.ok || !d.success) {
-                    videoResult.innerHTML = `<div class="mono-tag" style="color:var(--coral)">${d.error || "Reel scan failed."}</div>`;
+                    videoResult.innerHTML = `<div class="video-loader"><h3>Reel Unavailable</h3><p style="color:var(--coral)">${d.error || "Reel scan failed."}</p></div>`;
                 } else {
                     renderVideoResult(d, d.reel_meta?.title || "Social Media Reel");
                 }
             } catch {
-                videoResult.innerHTML = `<div class="mono-tag" style="color:var(--coral)">Network error while analyzing reel.</div>`;
+                clearInterval(timer);
+                videoResult.innerHTML = `<div class="video-loader"><h3>Connection Error</h3><p style="color:var(--coral)">Network error while analyzing reel.</p></div>`;
             } finally {
                 reelBtn.disabled = false;
                 reelBtn.textContent = "Scan Reel";
@@ -636,24 +662,22 @@ document.addEventListener("DOMContentLoaded", () => {
             videoInput.value = "";
             if (!file) return;
 
-            verdictIdle.hidden = true;
-            resultContainer.hidden = true;
-            if (batchPanel) batchPanel.hidden = true;
-            videoResult.hidden = false;
-            videoResult.innerHTML = `<div class="mono-tag">ANALYZING VIDEO FRAMES &amp; TEMPORAL CONSISTENCY… (${file.name})</div>`;
+            const timer = startVideoLoader(file.name);
 
             const fd = new FormData();
             fd.append("video", file);
             try {
                 const res = await fetch("/api/analyze-video", { method: "POST", body: fd });
                 const d = await res.json();
+                clearInterval(timer);
                 if (!res.ok || !d.success) {
-                    videoResult.innerHTML = `<div class="mono-tag" style="color:var(--coral)">${d.error || "Video scan failed."}</div>`;
+                    videoResult.innerHTML = `<div class="video-loader"><h3>Video Error</h3><p style="color:var(--coral)">${d.error || "Video scan failed."}</p></div>`;
                     return;
                 }
                 renderVideoResult(d, file.name);
             } catch {
-                videoResult.innerHTML = `<div class="mono-tag" style="color:var(--coral)">Unable to reach video inference server.</div>`;
+                clearInterval(timer);
+                videoResult.innerHTML = `<div class="video-loader"><h3>Connection Error</h3><p style="color:var(--coral)">Unable to reach video inference server.</p></div>`;
             }
         });
     }
