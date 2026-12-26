@@ -79,6 +79,7 @@
                     <div class="panel-card drop-panel" id="upload-area">
                         <input type="file" id="image-input" accept="image/png, image/jpeg, image/webp" hidden>
                         <input type="file" id="batch-input" accept="image/png, image/jpeg, image/webp" multiple hidden>
+                        <input type="file" id="video-input" accept="video/mp4, video/quicktime, video/webm, video/x-msvideo" hidden>
 
                         <div class="panel-header">
                             <span class="mono-tag">INPUT // DROP, BROWSE, PASTE OR URL</span>
@@ -107,6 +108,9 @@
                                 </button>
                                 <button type="button" class="btn-subtle" id="select-batch">
                                     Batch Scan (Multi)
+                                </button>
+                                <button type="button" class="btn-subtle" id="select-video">
+                                    Video Scan (MP4)
                                 </button>
                             </div>
                             <form class="url-scan-form" id="url-scan-form">
@@ -209,6 +213,9 @@
                                 </table>
                             </div>
                         </div>
+
+                        <!-- VIDEO SCAN RESULTS -->
+                        <div class="verdict-live" id="video-result" hidden></div>
 
                         <!-- SESSION HISTORY STRIP -->
                         <div class="history-strip" id="history-strip" hidden>

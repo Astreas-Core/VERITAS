@@ -141,6 +141,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const batchStatus = document.getElementById("batch-status");
     const batchTbody = document.getElementById("batch-tbody");
     const batchExportBtn = document.getElementById("batch-export-csv");
+    const videoInput = document.getElementById("video-input");
+    const selectVideoBtn = document.getElementById("select-video");
+    const videoResult = document.getElementById("video-result");
     const emptyState = document.getElementById("upload-empty-state");
     const previewContainer = document.getElementById("image-preview-container");
     const previewFrame = document.getElementById("preview-frame");
@@ -328,6 +331,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function loadFile(file) {
         if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) return;
         if (batchPanel) batchPanel.hidden = true;
+        if (videoResult) videoResult.hidden = true;
         selectedFile = file;
         const reader = new FileReader();
         reader.onload = (ev) => setPreviewDataURL(ev.target.result, file.name || "pasted-image.png");
@@ -533,6 +537,77 @@ document.addEventListener("DOMContentLoaded", () => {
             a.download = "veritas_batch_results.csv";
             a.click();
             URL.revokeObjectURL(url);
+        });
+    }
+
+    if (selectVideoBtn && videoInput && videoResult) {
+        selectVideoBtn.addEventListener("click", () => videoInput.click());
+        videoInput.addEventListener("change", async () => {
+            const file = videoInput.files[0];
+            videoInput.value = "";
+            if (!file) return;
+
+            verdictIdle.hidden = true;
+            resultContainer.hidden = true;
+            if (batchPanel) batchPanel.hidden = true;
+            videoResult.hidden = false;
+            videoResult.innerHTML = `<div class="mono-tag">ANALYZING VIDEO FRAMES &amp; TEMPORAL CONSISTENCY… (${file.name})</div>`;
+
+            const fd = new FormData();
+            fd.append("video", file);
+            try {
+                const res = await fetch("/api/analyze-video", { method: "POST", body: fd });
+                const d = await res.json();
+                if (!res.ok || !d.success) {
+                    videoResult.innerHTML = `<div class="mono-tag" style="color:var(--coral)">${d.error || "Video scan failed."}</div>`;
+                    return;
+                }
+                const isAI = d.prediction === "AI_GENERATED";
+                const circ = 2 * Math.PI * 52;
+                const mainPct = isAI ? d.mean_ai_probability : d.real_probability;
+                const offset = circ - (mainPct / 100) * circ;
+                const strokeColor = isAI ? "#f43f5e" : "#10b981";
+
+                const barsHtml = (d.timeline || []).map((f) => `
+                    <div class="frame-bar-col" title="Frame ${f.frame_index} (${f.time_sec}s): ${f.ai_prob}% AI">
+                        <div class="frame-bar ${f.ai_prob >= 36 ? "ai" : "real"}" style="height:${Math.max(5, f.ai_prob)}%"></div>
+                        <span>${f.time_sec}s</span>
+                    </div>
+                `).join("");
+
+                videoResult.innerHTML = `
+                    <div class="gauge-row">
+                        <div class="gauge-wrap">
+                            <svg viewBox="0 0 124 124" class="gauge-svg">
+                                <circle cx="62" cy="62" r="52" class="gauge-bg"></circle>
+                                <circle cx="62" cy="62" r="52" class="gauge-fill"
+                                    style="stroke:${strokeColor};stroke-dasharray:${circ};stroke-dashoffset:${offset};"></circle>
+                            </svg>
+                            <div class="gauge-center">
+                                <strong>${mainPct.toFixed(1)}%</strong>
+                                <span>${isAI ? "AVG AI" : "AVG REAL"}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="verdict-badge ${isAI ? "ai" : "real"}">${isAI ? "VIDEO DEEPFAKE / AI" : "LIKELY REAL VIDEO"}</span>
+                            <h3 class="verdict-title">${file.name}</h3>
+                            <p class="verdict-sub">${d.sampled_frames} frames · ${d.video_meta?.duration_sec || 0}s · ${d.video_meta?.width}×${d.video_meta?.height}</p>
+                        </div>
+                    </div>
+                    <div class="video-metrics-grid">
+                        <div class="video-stat"><span>TEMPORAL CONSISTENCY</span><strong>${d.temporal_consistency}%</strong></div>
+                        <div class="video-stat"><span>PEAK FRAME AI</span><strong>${d.peak_ai_probability}%</strong></div>
+                        <div class="video-stat"><span>AI FRAME RATIO</span><strong>${d.ai_frame_ratio}%</strong></div>
+                        <div class="video-stat"><span>TEMPORAL FLICKER</span><strong>${d.temporal_flicker}%</strong></div>
+                    </div>
+                    <div class="frame-timeline">
+                        <span class="mono-tag">FRAME-BY-FRAME AI PROBABILITY TIMELINE</span>
+                        <div class="frame-bars">${barsHtml}</div>
+                    </div>
+                `;
+            } catch {
+                videoResult.innerHTML = `<div class="mono-tag" style="color:var(--coral)">Unable to reach video inference server.</div>`;
+            }
         });
     }
 

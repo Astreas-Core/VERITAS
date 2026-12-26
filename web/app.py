@@ -1,8 +1,10 @@
 import base64
 import hashlib
 import ipaddress
+import os
 import socket
 import sys
+import tempfile
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlparse
@@ -15,6 +17,7 @@ from flask import Flask, jsonify, render_template, request
 from PIL import ExifTags, Image, UnidentifiedImageError
 
 from src.ai.inference import VeritasInference
+from src.ai.video_inference import VeritasVideoInference
 
 
 app = Flask(
@@ -23,13 +26,16 @@ app = Flask(
     static_folder="static",
 )
 
-# Maximum upload size: 10 MB
+# Maximum image size: 10 MB; maximum video upload size: 50 MB
 MAX_BYTES = 10 * 1024 * 1024
-app.config["MAX_CONTENT_LENGTH"] = MAX_BYTES
+MAX_VIDEO_BYTES = 50 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = MAX_VIDEO_BYTES
 
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
+ALLOWED_VIDEO_EXTENSIONS = {"mp4", "mov", "webm", "avi"}
 
 inference_service = None
+video_service = None
 
 
 def get_inference_service():
@@ -37,6 +43,13 @@ def get_inference_service():
     if inference_service is None:
         inference_service = VeritasInference()
     return inference_service
+
+
+def get_video_service():
+    global video_service
+    if video_service is None:
+        video_service = VeritasVideoInference(get_inference_service())
+    return video_service
 
 
 def allowed_file(filename):
@@ -285,11 +298,48 @@ def analyze_image_url():
         }), 500
 
 
+@app.route("/api/analyze-video", methods=["POST"])
+def analyze_video():
+    if "video" not in request.files:
+        return jsonify({"success": False, "error": "No video file was uploaded."}), 400
+
+    uploaded = request.files["video"]
+    if not uploaded.filename:
+        return jsonify({"success": False, "error": "Please select a video file."}), 400
+
+    ext = Path(uploaded.filename).suffix.lower().lstrip(".")
+    if ext not in ALLOWED_VIDEO_EXTENSIONS:
+        return jsonify({
+            "success": False,
+            "error": "Only MP4, MOV, WEBM, and AVI videos are supported.",
+        }), 400
+
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=f".{ext}") as tmp:
+            tmp_path = tmp.name
+            uploaded.save(tmp_path)
+
+        result = get_video_service().analyze_video(tmp_path, num_frames=12)
+        return jsonify({"success": True, **result})
+    except ValueError as err:
+        return jsonify({"success": False, "error": str(err)}), 400
+    except Exception:
+        app.logger.exception("Video analysis failed.")
+        return jsonify({"success": False, "error": "Video analysis failed."}), 500
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+
+
 @app.errorhandler(413)
 def file_too_large(_error):
     return jsonify({
         "success": False,
-        "error": "Image size must be 10 MB or smaller.",
+        "error": "Uploaded media exceeds size limit (10 MB images / 50 MB videos).",
     }), 413
 
 

@@ -1,6 +1,6 @@
 import io
 import random
-from PIL import Image
+from PIL import Image, ImageFilter
 from torchvision import transforms
 
 # ImageNet normalization for pretrained EfficientNet-B0 and ViT-Tiny
@@ -55,8 +55,25 @@ class RandomScreenshotSim:
         return img
 
 
+class RandomRecaptureSim:
+    """Simulate smartphone re-capture of screens or casual selfie lighting/sharpening."""
+
+    def __init__(self, p: float = 0.25):
+        self.p = p
+        self.perspective = transforms.RandomPerspective(distortion_scale=0.05, p=0.5)
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        if random.random() >= self.p:
+            return img
+        img = self.perspective(img)
+        if random.random() < 0.5:
+            img = img.filter(ImageFilter.UnsharpMask(radius=1.2, percent=110, threshold=3))
+        return img
+
+
 train_transforms = transforms.Compose([
     RandomScreenshotSim(p=0.30, min_side=240, max_side=512),
+    RandomRecaptureSim(p=0.25),
     transforms.RandomResizedCrop(
         IMAGE_SIZE,
         scale=(0.6, 1.0),
