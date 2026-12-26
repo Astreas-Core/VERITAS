@@ -4,6 +4,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from PIL import Image
+from transformers import AutoImageProcessor, AutoModelForImageClassification
 
 from src.ai.device import DEVICE
 from src.ai.inference import (
@@ -15,12 +16,21 @@ from src.ai.inference import (
     VeritasInference,
 )
 
+YUNET_MODEL_PATH = Path("models/face_detection_yunet_2023mar.onnx")
+SIGLIP_DEEPFAKE_MODEL_ID = "prithivMLmods/AI-vs-Deepfake-vs-Real-Siglip2"
+
 
 class VeritasVideoInference:
-    """Frame-level, face-crop, and temporal-consistency video deepfake analyzer."""
+    """Frame-level, YuNet face-crop, SigLIP2 deepfake specialist, and temporal analyzer."""
 
     def __init__(self, image_service: VeritasInference):
         self.svc = image_service
+        self.yunet = None
+        if YUNET_MODEL_PATH.exists() and hasattr(cv2, "FaceDetectorYN"):
+            self.yunet = cv2.FaceDetectorYN.create(
+                str(YUNET_MODEL_PATH), "", (320, 320), 0.6, 0.3, 5000
+            )
+
         cascade_cls = getattr(cv2, "CascadeClassifier", None)
         data_mod = getattr(cv2, "data", None)
         if cascade_cls is not None and data_mod is not None:
@@ -28,6 +38,30 @@ class VeritasVideoInference:
             self.face_cascade = cascade_cls(cascade_path)
         else:
             self.face_cascade = None
+
+        self._siglip_proc = None
+        self._siglip_model = None
+
+    def _ensure_siglip(self):
+        if self._siglip_model is None:
+            self._siglip_proc = AutoImageProcessor.from_pretrained(SIGLIP_DEEPFAKE_MODEL_ID)
+            self._siglip_model = (
+                AutoModelForImageClassification.from_pretrained(SIGLIP_DEEPFAKE_MODEL_ID)
+                .to(DEVICE)
+                .eval()
+            )
+
+    def _score_siglip_batch(self, pil_images: list[Image.Image]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Returns (ai_or_deepfake_pct, ai_pct, deepfake_pct) per frame."""
+        self._ensure_siglip()
+        inputs = self._siglip_proc(images=pil_images, return_tensors="pt").to(DEVICE)
+        with torch.inference_mode():
+            probs = F.softmax(self._siglip_model(**inputs).logits, dim=-1).detach().cpu().numpy()
+        # Labels: {0: 'AI', 1: 'Deepfake', 2: 'Real'}
+        ai_pct = probs[:, 0] * 100.0
+        df_pct = probs[:, 1] * 100.0
+        fake_pct = np.clip(ai_pct + df_pct, 0.0, 100.0)
+        return fake_pct, ai_pct, df_pct
 
     def _score_batch(self, pil_images: list[Image.Image]) -> tuple[np.ndarray, np.ndarray]:
         tensors = torch.stack([IMAGE_TRANSFORM(img) for img in pil_images], dim=0).to(DEVICE)
@@ -46,8 +80,23 @@ class VeritasVideoInference:
         )
 
     def _extract_primary_face(self, frame_rgb: np.ndarray) -> Image.Image | None:
-        """Detect the largest face (or fallback to upper-center portrait crop)."""
+        """Detect the largest face via YuNet (or Haar / upper-center crop fallback)."""
         fh, fw = frame_rgb.shape[:2]
+        if self.yunet is not None:
+            frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
+            self.yunet.setInputSize((fw, fh))
+            _, faces = self.yunet.detect(frame_bgr)
+            if faces is not None and len(faces) > 0:
+                best = max(faces, key=lambda b: b[2] * b[3])
+                x, y, w, h = int(best[0]), int(best[1]), int(best[2]), int(best[3])
+                pad_w, pad_h = int(w * 0.30), int(h * 0.30)
+                crop = frame_rgb[
+                    max(0, y - pad_h):min(fh, y + h + pad_h),
+                    max(0, x - pad_w):min(fw, x + w + pad_w),
+                ]
+                if crop.size > 0:
+                    return Image.fromarray(crop)
+
         if self.face_cascade is not None and not self.face_cascade.empty():
             gray = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2GRAY)
             faces = self.face_cascade.detectMultiScale(
@@ -121,6 +170,15 @@ class VeritasVideoInference:
                 frame_probs[pos] = max(frame_probs[pos], blended_ens)
                 clip_probs[pos] = max(clip_probs[pos], blended_clip)
 
+        # Blend in SigLIP2 AI-vs-Deepfake-vs-Real specialist predictions
+        siglip_fake, siglip_ai, siglip_df = self._score_siglip_batch(frames_pil)
+        blended_total = 0.45 * frame_probs + 0.55 * siglip_fake
+        frame_probs = np.where(
+            siglip_fake >= 75.0,
+            np.maximum(blended_total, siglip_fake * 0.92),
+            blended_total,
+        )
+
         frame_probs_list = frame_probs.tolist()
         clip_probs_list = clip_probs.tolist()
 
@@ -139,11 +197,11 @@ class VeritasVideoInference:
         ai_frames = sum(1 for p in frame_probs_list if p >= ENSEMBLE_THRESHOLD * 100.0)
         ai_ratio = ai_frames / len(frame_probs_list)
 
-        # Flag as AI/Deepfake if average is high, OR if localized peak + temporal instability
+        # Flag as AI/Deepfake if average is above cutoff, OR if sustained multi-frame peaks occur
         is_ai = (
             (mean_ai >= ENSEMBLE_THRESHOLD * 100.0)
-            or (peak_ai >= 60.0 and (flicker >= 10.0 or consistency_score <= 55.0))
-            or (peak_ai >= 70.0 and ai_ratio >= 0.15)
+            or (mean_ai >= 25.0 and peak_ai >= 70.0 and ai_ratio >= 0.25)
+            or (mean_ai >= 28.0 and peak_ai >= 65.0 and (flicker >= 12.0 or consistency_score <= 50.0))
         )
 
         return {
