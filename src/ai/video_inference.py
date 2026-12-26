@@ -18,6 +18,7 @@ from src.ai.inference import (
 
 YUNET_MODEL_PATH = Path("models/face_detection_yunet_2023mar.onnx")
 SIGLIP_DEEPFAKE_MODEL_ID = "prithivMLmods/AI-vs-Deepfake-vs-Real-Siglip2"
+DFDC_FACE_MODEL_ID = "hchcsuim/batch-size16_DFDC_opencv-1FPS_faces-expand30-aligned_unaugmentation"
 
 
 class VeritasVideoInference:
@@ -41,6 +42,9 @@ class VeritasVideoInference:
 
         self._siglip_proc = None
         self._siglip_model = None
+        self._dfdc_proc = None
+        self._dfdc_model = None
+        self._dfdc_fake_idx = 0
 
     def _ensure_siglip(self):
         if self._siglip_model is None:
@@ -49,6 +53,20 @@ class VeritasVideoInference:
                 AutoModelForImageClassification.from_pretrained(SIGLIP_DEEPFAKE_MODEL_ID)
                 .to(DEVICE)
                 .eval()
+            )
+
+    def _ensure_dfdc(self):
+        if self._dfdc_model is None:
+            self._dfdc_proc = AutoImageProcessor.from_pretrained(DFDC_FACE_MODEL_ID)
+            self._dfdc_model = (
+                AutoModelForImageClassification.from_pretrained(DFDC_FACE_MODEL_ID)
+                .to(DEVICE)
+                .eval()
+            )
+            id2label = getattr(self._dfdc_model.config, "id2label", {0: "Fake", 1: "Real"})
+            self._dfdc_fake_idx = next(
+                (int(k) for k, v in id2label.items() if "fake" in str(v).lower()),
+                0,
             )
 
     def _score_siglip_batch(self, pil_images: list[Image.Image]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -62,6 +80,14 @@ class VeritasVideoInference:
         df_pct = probs[:, 1] * 100.0
         fake_pct = np.clip(ai_pct + df_pct, 0.0, 100.0)
         return fake_pct, ai_pct, df_pct
+
+    def _score_dfdc_faces(self, face_crops: list[Image.Image]) -> np.ndarray:
+        """Scores 30%-expanded YuNet face crops using the DFDC face-swap detector."""
+        self._ensure_dfdc()
+        inputs = self._dfdc_proc(images=face_crops, return_tensors="pt").to(DEVICE)
+        with torch.inference_mode():
+            probs = F.softmax(self._dfdc_model(**inputs).logits, dim=-1).detach().cpu().numpy()
+        return np.clip(probs[:, self._dfdc_fake_idx] * 100.0, 0.0, 100.0)
 
     def _score_batch(self, pil_images: list[Image.Image]) -> tuple[np.ndarray, np.ndarray]:
         tensors = torch.stack([IMAGE_TRANSFORM(img) for img in pil_images], dim=0).to(DEVICE)
@@ -178,6 +204,16 @@ class VeritasVideoInference:
             np.maximum(blended_total, siglip_fake * 0.92),
             blended_total,
         )
+
+        # Blend in DFDC face-swap specialist on detected face crops
+        if face_crops:
+            dfdc_probs = self._score_dfdc_faces(face_crops)
+            for k, pos in enumerate(face_indices):
+                dp = float(dfdc_probs[k])
+                if dp >= 75.0:
+                    frame_probs[pos] = max(frame_probs[pos], dp * 0.90)
+                else:
+                    frame_probs[pos] = 0.70 * frame_probs[pos] + 0.30 * dp
 
         frame_probs_list = frame_probs.tolist()
         clip_probs_list = clip_probs.tolist()
