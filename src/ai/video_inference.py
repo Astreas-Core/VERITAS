@@ -97,7 +97,10 @@ class VeritasVideoInference:
                     max(0, x - pad_w):min(fw, x + w + pad_w),
                 ]
                 if crop.size > 0:
-                    is_verified = (conf >= 0.78) and (w >= 96) and (h >= 96)
+                    face_lap = float(
+                        cv2.Laplacian(cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY), cv2.CV_64F).var()
+                    )
+                    is_verified = (conf >= 0.78) and (w >= 96) and (h >= 96) and (face_lap >= 25.0)
                     return Image.fromarray(crop), is_verified
 
         if self.face_cascade is not None and not self.face_cascade.empty():
@@ -118,7 +121,7 @@ class VeritasVideoInference:
         # No face detected — do not blend blind background crops
         return None, False
 
-    def analyze_video(self, video_path: str | Path, num_frames: int = 12) -> dict:
+    def analyze_video(self, video_path: str | Path, num_frames: int = 16) -> dict:
         cap = cv2.VideoCapture(str(video_path))
         if not cap.isOpened():
             raise ValueError("Unable to open video file.")
@@ -135,6 +138,7 @@ class VeritasVideoInference:
 
             indices = np.linspace(0, max(0, total_frames - 1), min(num_frames, total_frames), dtype=int)
             frames_pil = []
+            frame_sharpness = []
             face_crops = []
             face_indices = []
             closeup_face_crops = []
@@ -149,6 +153,8 @@ class VeritasVideoInference:
                 frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
                 pos = len(frames_pil)
                 frames_pil.append(Image.fromarray(frame_rgb))
+                gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
+                frame_sharpness.append(float(cv2.Laplacian(gray, cv2.CV_64F).var()))
                 face_img, is_closeup = self._extract_primary_face(frame_rgb)
                 if face_img is not None:
                     face_crops.append(face_img)
@@ -196,24 +202,28 @@ class VeritasVideoInference:
 
         consistency_score = max(0.0, min(100.0, 100.0 - (flicker * 2.2 + volatility * 1.4)))
 
-        mean_ai = float(np.mean(frame_probs_list))
+        sharp_arr = np.array(frame_sharpness, dtype=np.float64)
+        med_sharp = float(np.median(sharp_arr)) if len(sharp_arr) > 0 else 1.0
+        weights = np.clip(sharp_arr / max(med_sharp, 1e-5), 0.35, 1.35)
+
+        weighted_mean_ai = float(np.average(frame_probs, weights=weights))
         median_ai = float(np.median(frame_probs_list))
-        robust_ai = 0.65 * mean_ai + 0.35 * median_ai
+        robust_ai = 0.55 * weighted_mean_ai + 0.45 * median_ai
         peak_ai = float(np.max(frame_probs_list))
-        ai_frames = sum(1 for p in frame_probs_list if p >= 42.0)
+        ai_frames = sum(1 for p in frame_probs_list if p >= 48.0)
         ai_ratio = ai_frames / len(frame_probs_list)
 
-        # Flag as AI/Deepfake if robust score >= 42%, OR if sustained high-confidence splice peaks occur
+        # Flag as AI/Deepfake if robust score >= 48%, OR if sustained high-confidence splice peaks occur
         is_ai = (
-            (robust_ai >= 42.0)
-            or (mean_ai >= 36.0 and peak_ai >= 82.0 and ai_ratio >= 0.55)
+            (robust_ai >= 48.0)
+            or (weighted_mean_ai >= 38.0 and peak_ai >= 84.0 and ai_ratio >= 0.55)
         )
 
         return {
             "prediction": "AI_GENERATED" if is_ai else "REAL",
-            "mean_ai_probability": round(mean_ai, 2),
+            "mean_ai_probability": round(weighted_mean_ai, 2),
             "peak_ai_probability": round(peak_ai, 2),
-            "real_probability": round(100.0 - mean_ai, 2),
+            "real_probability": round(100.0 - weighted_mean_ai, 2),
             "temporal_consistency": round(consistency_score, 1),
             "temporal_flicker": round(flicker, 2),
             "ai_frame_ratio": round(ai_ratio * 100.0, 1),
