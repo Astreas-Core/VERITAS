@@ -17,10 +17,50 @@ from src.ai.inference import (
 
 
 class VeritasVideoInference:
-    """Frame-level + temporal consistency video deepfake analyzer."""
+    """Frame-level, face-crop, and temporal-consistency video deepfake analyzer."""
 
     def __init__(self, image_service: VeritasInference):
         self.svc = image_service
+        cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+        self.face_cascade = cv2.CascadeClassifier(cascade_path)
+
+    def _score_batch(self, pil_images: list[Image.Image]) -> tuple[np.ndarray, np.ndarray]:
+        tensors = torch.stack([IMAGE_TRANSFORM(img) for img in pil_images], dim=0).to(DEVICE)
+        with torch.inference_mode():
+            eff_prob = F.softmax(self.svc.efficientnet(tensors), dim=1)[:, 1]
+            vit_prob = F.softmax(self.svc.vit(tensors), dim=1)[:, 1]
+            clip_prob = F.softmax(self.svc.clip(tensors), dim=1)[:, 1]
+            ens_prob = (
+                EFF_WEIGHT * eff_prob
+                + VIT_WEIGHT * vit_prob
+                + CLIP_WEIGHT * clip_prob
+            )
+        return (
+            ens_prob.detach().cpu().numpy() * 100.0,
+            clip_prob.detach().cpu().numpy() * 100.0,
+        )
+
+    def _extract_primary_face(self, frame_rgb: np.ndarray) -> Image.Image | None:
+        """Detect the largest face in the frame and return a padded PIL crop."""
+        if self.face_cascade.empty():
+            return None
+        gray = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2GRAY)
+        faces = self.face_cascade.detectMultiScale(
+            gray, scaleFactor=1.15, minNeighbors=5, minSize=(48, 48)
+        )
+        if len(faces) == 0:
+            return None
+        x, y, w, h = max(faces, key=lambda b: b[2] * b[3])
+        fh, fw = frame_rgb.shape[:2]
+        pad_w, pad_h = int(w * 0.35), int(h * 0.35)
+        x1 = max(0, x - pad_w)
+        y1 = max(0, y - pad_h)
+        x2 = min(fw, x + w + pad_w)
+        y2 = min(fh, y + h + pad_h)
+        crop = frame_rgb[y1:y2, x1:x2]
+        if crop.size == 0:
+            return None
+        return Image.fromarray(crop)
 
     def analyze_video(self, video_path: str | Path, num_frames: int = 12) -> dict:
         cap = cv2.VideoCapture(str(video_path))
@@ -39,6 +79,8 @@ class VeritasVideoInference:
 
             indices = np.linspace(0, max(0, total_frames - 1), min(num_frames, total_frames), dtype=int)
             frames_pil = []
+            face_crops = []
+            face_indices = []
             timestamps = []
 
             for idx in indices:
@@ -47,7 +89,12 @@ class VeritasVideoInference:
                 if not ok or frame_bgr is None:
                     continue
                 frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+                pos = len(frames_pil)
                 frames_pil.append(Image.fromarray(frame_rgb))
+                face_img = self._extract_primary_face(frame_rgb)
+                if face_img is not None:
+                    face_crops.append(face_img)
+                    face_indices.append(pos)
                 ts = round(float(idx) / fps, 2) if fps > 0 else float(idx)
                 timestamps.append(ts)
         finally:
@@ -56,39 +103,41 @@ class VeritasVideoInference:
         if not frames_pil:
             raise ValueError("Could not decode any frames from the video.")
 
-        tensors = torch.stack([IMAGE_TRANSFORM(img) for img in frames_pil], dim=0).to(DEVICE)
+        frame_probs, clip_probs = self._score_batch(frames_pil)
 
-        with torch.inference_mode():
-            eff_prob = F.softmax(self.svc.efficientnet(tensors), dim=1)[:, 1]
-            vit_prob = F.softmax(self.svc.vit(tensors), dim=1)[:, 1]
-            clip_prob = F.softmax(self.svc.clip(tensors), dim=1)[:, 1]
+        # Blend in zoomed face-crop predictions when faces are detected
+        if face_crops:
+            face_ens, face_clip = self._score_batch(face_crops)
+            for k, pos in enumerate(face_indices):
+                blended_ens = 0.35 * frame_probs[pos] + 0.65 * face_ens[k]
+                blended_clip = 0.35 * clip_probs[pos] + 0.65 * face_clip[k]
+                frame_probs[pos] = max(frame_probs[pos], blended_ens)
+                clip_probs[pos] = max(clip_probs[pos], blended_clip)
 
-            ens_prob = (
-                EFF_WEIGHT * eff_prob
-                + VIT_WEIGHT * vit_prob
-                + CLIP_WEIGHT * clip_prob
-            )
+        frame_probs_list = frame_probs.tolist()
+        clip_probs_list = clip_probs.tolist()
 
-        frame_probs = (ens_prob.detach().cpu().numpy() * 100.0).tolist()
-        clip_probs = (clip_prob.detach().cpu().numpy() * 100.0).tolist()
-
-        # Temporal consistency metrics
-        if len(frame_probs) > 1:
-            diffs = np.abs(np.diff(frame_probs))
+        if len(frame_probs_list) > 1:
+            diffs = np.abs(np.diff(frame_probs_list))
             flicker = float(np.mean(diffs))
-            volatility = float(np.std(frame_probs))
+            volatility = float(np.std(frame_probs_list))
         else:
             flicker = 0.0
             volatility = 0.0
 
         consistency_score = max(0.0, min(100.0, 100.0 - (flicker * 2.2 + volatility * 1.4)))
 
-        mean_ai = float(np.mean(frame_probs))
-        peak_ai = float(np.max(frame_probs))
-        ai_frames = sum(1 for p in frame_probs if p >= ENSEMBLE_THRESHOLD * 100.0)
-        ai_ratio = ai_frames / len(frame_probs)
+        mean_ai = float(np.mean(frame_probs_list))
+        peak_ai = float(np.max(frame_probs_list))
+        ai_frames = sum(1 for p in frame_probs_list if p >= ENSEMBLE_THRESHOLD * 100.0)
+        ai_ratio = ai_frames / len(frame_probs_list)
 
-        is_ai = (mean_ai >= ENSEMBLE_THRESHOLD * 100.0) or (peak_ai >= 75.0 and ai_ratio >= 0.25)
+        # Flag as AI/Deepfake if average is high, OR if localized peak + temporal instability
+        is_ai = (
+            (mean_ai >= ENSEMBLE_THRESHOLD * 100.0)
+            or (peak_ai >= 60.0 and (flicker >= 10.0 or consistency_score <= 55.0))
+            or (peak_ai >= 70.0 and ai_ratio >= 0.15)
+        )
 
         return {
             "prediction": "AI_GENERATED" if is_ai else "REAL",
@@ -98,7 +147,8 @@ class VeritasVideoInference:
             "temporal_consistency": round(consistency_score, 1),
             "temporal_flicker": round(flicker, 2),
             "ai_frame_ratio": round(ai_ratio * 100.0, 1),
-            "sampled_frames": len(frame_probs),
+            "faces_inspected": len(face_crops),
+            "sampled_frames": len(frame_probs_list),
             "video_meta": {
                 "width": width,
                 "height": height,
@@ -110,9 +160,9 @@ class VeritasVideoInference:
                 {
                     "frame_index": int(indices[i]),
                     "time_sec": timestamps[i],
-                    "ai_prob": round(frame_probs[i], 2),
-                    "clip_prob": round(clip_probs[i], 2),
+                    "ai_prob": round(frame_probs_list[i], 2),
+                    "clip_prob": round(clip_probs_list[i], 2),
                 }
-                for i in range(len(frame_probs))
+                for i in range(len(frame_probs_list))
             ],
         }
