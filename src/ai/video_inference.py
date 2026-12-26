@@ -100,7 +100,11 @@ class VeritasVideoInference:
                     face_lap = float(
                         cv2.Laplacian(cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY), cv2.CV_64F).var()
                     )
-                    is_verified = (conf >= 0.78) and (w >= 96) and (h >= 96) and (face_lap >= 25.0)
+                    is_verified = (
+                        (face_lap >= 25.0)
+                        and (h >= 96)
+                        and ((w >= 140 and h >= 140 and conf >= 0.60) or (w >= 96 and conf >= 0.78))
+                    )
                     return Image.fromarray(crop), is_verified
 
         if self.face_cascade is not None and not self.face_cascade.empty():
@@ -213,10 +217,11 @@ class VeritasVideoInference:
         ai_frames = sum(1 for p in frame_probs_list if p >= 48.0)
         ai_ratio = ai_frames / len(frame_probs_list)
 
-        # Flag as AI/Deepfake if robust score >= 48%, OR if sustained high-confidence splice peaks occur
+        # Flag as AI/Deepfake if robust score >= 48%, sustained splice peaks, or severe temporal deepfake collapse
         is_ai = (
             (robust_ai >= 48.0)
             or (weighted_mean_ai >= 38.0 and peak_ai >= 84.0 and ai_ratio >= 0.55)
+            or (peak_ai >= 85.0 and consistency_score <= 10.0 and flicker >= 18.0)
         )
 
         return {
