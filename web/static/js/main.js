@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ctx.beginPath();
                 ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
                 const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-                ctx.fillStyle = isDark ? "rgba(245, 158, 11, 0.5)" : "rgba(255, 69, 0, 0.45)";
+                ctx.fillStyle = isDark ? "rgba(56, 189, 248, 0.5)" : "rgba(255, 69, 0, 0.45)";
                 ctx.fill();
 
                 for (let j = i + 1; j < nodes.length; j++) {
