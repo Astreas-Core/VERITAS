@@ -1,0 +1,72 @@
+VERITAS — EXPERIMENT 10
+GENETIC ALGORITHM REPRODUCIBILITY ANALYSIS
+
+OBJECTIVE
+Evaluate the stability of Genetic Algorithm-based ensemble optimization across three independent random seeds.
+
+CONFIGURATION
+Population: 30
+Generations: 20
+Crossover probability: 0.7
+Mutation probability: 0.2
+Fitness: 0.5 * F1 + 0.5 * Balanced Accuracy
+
+RESULTS
+
+Seed 42:
+EfficientNet weight: 0.5036
+ViT weight: 0.4964
+Threshold: 0.5051
+Accuracy: 78.29%
+Precision: 77.01%
+Recall: 80.64%
+F1 Score: 78.79%
+
+Seed 21:
+EfficientNet weight: 0.4673
+ViT weight: 0.5327
+Threshold: 0.5361
+Accuracy: 78.43%
+Precision: 78.76%
+Recall: 77.86%
+F1 Score: 78.30%
+
+Seed 7:
+EfficientNet weight: 0.5074
+ViT weight: 0.4926
+Threshold: 0.5072
+Accuracy: 78.30%
+Precision: 77.15%
+Recall: 80.43%
+F1 Score: 78.76%
+
+AVERAGE RESULTS
+Accuracy: 78.34%
+Precision: 77.64%
+Recall: 79.64%
+F1 Score: 78.62%
+
+AVERAGE OPTIMIZED PARAMETERS
+EfficientNet weight: 0.4928
+ViT weight: 0.5072
+AI threshold: 0.5161
+
+OBSERVATIONS
+1. All three runs selected approximately equal ensemble weights.
+2. Accuracy remained within a narrow range of 78.29% to 78.43%.
+3. The optimized threshold varied across random seeds.
+4. Seed 42 achieved the highest F1 score.
+5. Overall results indicate promising optimization stability on the development validation dataset.
+
+CONCLUSION
+The Genetic Algorithm produced broadly similar ensemble configurations and performance across three random seeds.
+
+This provides preliminary evidence of optimization stability. However, all runs used the same development validation dataset, so independent evaluation is necessary to assess generalization.
+
+LIMITATIONS
+Only three random seeds were tested.
+The development validation dataset was reused across experiments.
+The official validation dataset has not yet been evaluated.
+
+NEXT STEP
+Evaluate the GA-optimized ensemble on the untouched official validation dataset.

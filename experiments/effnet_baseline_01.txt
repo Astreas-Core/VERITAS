@@ -1,0 +1,30 @@
+VERITAS EXPERIMENT REPORT
+=========================
+
+Experiment: EFFNET-BASELINE-01
+Architecture: EfficientNet-B0
+Dataset: Tiny-GenImage
+Training samples: 22,400
+Validation samples: 5,600
+Epochs: 1
+Batch size: 16
+GPU: NVIDIA RTX 3050 6GB
+
+RESULTS
+-------
+Training Loss:   0.5900
+Validation Loss: 0.5891
+Accuracy:        68.02%
+Precision:       64.62%
+Recall:          79.64%
+F1 Score:        71.35%
+
+Training Time:   4m 19s
+Validation Time: 43s
+GPU Utilization: 25-30%
+Memory Errors:   None
+
+Checkpoint:
+models/checkpoints/efficientnet_b0_first.pth
+
+Status: COMPLETED

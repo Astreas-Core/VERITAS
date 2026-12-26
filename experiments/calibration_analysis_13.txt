@@ -1,0 +1,64 @@
+VERITAS — EXPERIMENT 13
+CONFIDENCE CALIBRATION AND RELIABILITY ANALYSIS
+
+OBJECTIVE
+To evaluate whether the confidence scores produced by EfficientNet, ViT-Tiny, Fixed Ensemble, and GA Ensemble correspond to their actual prediction correctness.
+
+DATASET
+Development Validation Dataset
+Total Images: 5,600
+Real Images: 2,800
+AI-Generated Images: 2,800
+
+RESULTS
+
+Model: EfficientNet
+Mean Confidence: 71.32%
+Accuracy: 74.64%
+ECE: 0.0450
+Brier Score: 0.1709
+
+Model: ViT-Tiny
+Mean Confidence: 76.33%
+Accuracy: 74.86%
+ECE: 0.0531
+Brier Score: 0.1688
+
+Model: Fixed Ensemble
+Mean Confidence: 71.54%
+Accuracy: 77.86%
+ECE: 0.0654
+Brier Score: 0.1564
+
+Model: GA Ensemble
+Mean Confidence: 71.59%
+Accuracy: 77.86%
+ECE: 0.0644
+Brier Score: 0.1564
+
+OBSERVATIONS
+
+1. EfficientNet achieved the lowest Expected Calibration Error.
+2. ViT-Tiny produced the highest mean confidence.
+3. Fixed Ensemble and GA Ensemble achieved the highest accuracy.
+4. Both ensembles achieved the lowest Brier Score.
+5. Ensemble models improved classification accuracy but did not achieve lower ECE than the individual models.
+6. GA Ensemble showed a slightly lower ECE than Fixed Ensemble.
+
+CONCLUSION
+
+The experiment demonstrates that classification accuracy and confidence calibration are different evaluation dimensions.
+
+The ensemble models achieved stronger classification accuracy, while EfficientNet achieved the lowest ECE.
+
+The GA Ensemble did not demonstrate a substantial calibration improvement over the Fixed Ensemble.
+
+Confidence scores should therefore not be presented as guaranteed probabilities of authenticity.
+
+OUTPUT FILES
+
+experiments/calibration_results_13.csv
+experiments/calibration_reliability_13.png
+experiments/calibration_analysis_13.txt
+
+STATUS: COMPLETED

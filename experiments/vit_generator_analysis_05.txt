@@ -1,0 +1,31 @@
+Experiment 05 — ViT-Tiny generator analysis
+Generator	Accuracy	False Negatives
+ADM	45.00%	220
+BigGAN	87.00%	52
+GLIDE	77.50%	90
+Midjourney	51.50%	194
+Real	73.54%	0 FP: 741
+SD15	70.00%	120
+VQDM	60.25%	159
+Wukong	67.00%	132
+
+Important observations
+1. BigGAN is strongest: 87% accuracy.
+2. ADM is weakest: 45% accuracy.
+3. Midjourney is also difficult for ViT at 51.5%.
+4. Real-image accuracy is 73.54%, with 741 false positives.
+5. Performance varies considerably between generators.
+This variation is particularly interesting for our research: different architectures may learn different generator-specific features.
+Step 2 — Compare both models generator by generator
+Generator	EfficientNet	ViT-Tiny
+ADM	56.75%	45.00%
+BigGAN	93.50%	87.00%
+GLIDE	96.25%	77.50%
+Midjourney	60.50%	51.50%
+Real	77.96%	73.54%
+SD15	68.25%	70.00%
+VQDM	54.75%	60.25%
+Wukong	69.00%	67.00%
+Research takeaway: EfficientNet currently performs better on most categories, while ViT performs better on SD15 and VQDM.
+
+This gives us a useful starting point for investigating whether a combined model can improve generalization.

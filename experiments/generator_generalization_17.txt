@@ -1,0 +1,83 @@
+VERITAS EXPERIMENT 17
+GENERATOR GENERALIZATION ANALYSIS
+=================================================================
+
+Purpose:
+Analyze detection performance across different AI generators.
+
+Metrics:
+Accuracy, AI recall, real specificity, false positives and false negatives.
+
+    Dataset  Generator          Model  Images  Accuracy (%) AI Recall (%) Real Specificity (%)  False Positives  False Negatives
+Development        ADM   EfficientNet     400         56.75         56.75                  N/A                0              173
+Development        ADM Fixed Ensemble     400         63.50          63.5                  N/A                0              146
+Development        ADM       ViT-Tiny     400         65.50          65.5                  N/A                0              138
+Development     BigGAN   EfficientNet     400         93.50          93.5                  N/A                0               26
+Development     BigGAN Fixed Ensemble     400         97.00          97.0                  N/A                0               12
+Development     BigGAN       ViT-Tiny     400         94.75         94.75                  N/A                0               21
+Development      GLIDE   EfficientNet     400         96.25         96.25                  N/A                0               15
+Development      GLIDE Fixed Ensemble     400         96.75         96.75                  N/A                0               13
+Development      GLIDE       ViT-Tiny     400         94.50          94.5                  N/A                0               22
+Development Midjourney   EfficientNet     400         60.50          60.5                  N/A                0              158
+Development Midjourney Fixed Ensemble     400         68.00          68.0                  N/A                0              128
+Development Midjourney       ViT-Tiny     400         68.25         68.25                  N/A                0              127
+Development       Real   EfficientNet    2800         77.96           N/A                77.96              617                0
+Development       Real Fixed Ensemble    2800         74.86           N/A                74.86              704                0
+Development       Real       ViT-Tiny    2800         68.18           N/A                68.18              891                0
+Development       SD15   EfficientNet     400         68.25         68.25                  N/A                0              127
+Development       SD15 Fixed Ensemble     400         87.25         87.25                  N/A                0               51
+Development       SD15       ViT-Tiny     400         88.75         88.75                  N/A                0               45
+Development       VQDM   EfficientNet     400         54.75         54.75                  N/A                0              181
+Development       VQDM Fixed Ensemble     400         70.50          70.5                  N/A                0              118
+Development       VQDM       ViT-Tiny     400         75.00          75.0                  N/A                0              100
+Development     Wukong   EfficientNet     400         69.25         69.25                  N/A                0              123
+Development     Wukong Fixed Ensemble     400         83.00          83.0                  N/A                0               68
+Development     Wukong       ViT-Tiny     400         84.00          84.0                  N/A                0               64
+   Official        ADM   EfficientNet     500         46.40          46.4                  N/A                0              268
+   Official        ADM Fixed Ensemble     500         52.80          52.8                  N/A                0              236
+   Official        ADM       ViT-Tiny     500         54.80          54.8                  N/A                0              226
+   Official     BigGAN   EfficientNet     500         86.20          86.2                  N/A                0               69
+   Official     BigGAN Fixed Ensemble     500         97.20          97.2                  N/A                0               14
+   Official     BigGAN       ViT-Tiny     500         97.20          97.2                  N/A                0               14
+   Official      GLIDE   EfficientNet     500         94.40          94.4                  N/A                0               28
+   Official      GLIDE Fixed Ensemble     500         96.40          96.4                  N/A                0               18
+   Official      GLIDE       ViT-Tiny     500         94.60          94.6                  N/A                0               27
+   Official Midjourney   EfficientNet     500         62.20          62.2                  N/A                0              189
+   Official Midjourney Fixed Ensemble     500         69.40          69.4                  N/A                0              153
+   Official Midjourney       ViT-Tiny     500         71.40          71.4                  N/A                0              143
+   Official       Real   EfficientNet    3500         83.57           N/A                83.57              575                0
+   Official       Real Fixed Ensemble    3500         81.66           N/A                81.66              642                0
+   Official       Real       ViT-Tiny    3500         74.40           N/A                 74.4              896                0
+   Official       SD15   EfficientNet     500         68.80          68.8                  N/A                0              156
+   Official       SD15 Fixed Ensemble     500         83.60          83.6                  N/A                0               82
+   Official       SD15       ViT-Tiny     500         86.20          86.2                  N/A                0               69
+   Official       VQDM   EfficientNet     500         44.80          44.8                  N/A                0              276
+   Official       VQDM Fixed Ensemble     500         58.60          58.6                  N/A                0              207
+   Official       VQDM       ViT-Tiny     500         66.80          66.8                  N/A                0              166
+   Official     Wukong   EfficientNet     500         71.20          71.2                  N/A                0              144
+   Official     Wukong Fixed Ensemble     500         85.00          85.0                  N/A                0               75
+   Official     Wukong       ViT-Tiny     500         86.40          86.4                  N/A                0               68
+
+HARDEST AI GENERATORS
+    Dataset  Generator  AI Recall (%)
+Development        ADM      61.916667
+Development Midjourney      65.583333
+Development       VQDM      66.750000
+Development     Wukong      78.750000
+Development       SD15      81.416667
+Development     BigGAN      95.083333
+Development      GLIDE      95.833333
+   Official        ADM      51.333333
+   Official       VQDM      56.733333
+   Official Midjourney      67.666667
+   Official       SD15      79.533333
+   Official     Wukong      80.866667
+   Official     BigGAN      93.533333
+   Official      GLIDE      95.133333
+
+Interpretation:
+Lower AI recall indicates that more generated images were missed.
+Lower real specificity indicates more real images were incorrectly flagged.
+
+Note: These results measure performance on the tested dataset,
+not guaranteed performance on every real-world image source.

@@ -1,0 +1,91 @@
+VERITAS FINE-GRAINED THRESHOLD ANALYSIS
+=======================================
+
+Experiment: 04
+Model: EfficientNet-B0 Fine-Tuned
+Checkpoint: efficientnet_b0_finetuned.pth
+Validation Samples: 5600
+Threshold Range: 0.30 - 0.50
+Threshold Interval: 0.01
+
+BEST F1-SCORE THRESHOLD:
+0.37
+
+BEST F1-SCORE:
+76.81%
+
+PERFORMANCE AT BEST F1 THRESHOLD:
+Accuracy:  73.91%
+Precision: 69.13%
+Recall:    86.39%
+F1-Score:  76.81%
+
+FALSE POSITIVES:
+1080 / 2800
+
+FALSE NEGATIVES:
+381 / 2800
+
+HIGHEST ACCURACY:
+75.07% at threshold 0.46
+
+HIGHEST PRECISION:
+76.39% at threshold 0.50
+
+HIGHEST RECALL:
+92.32% at threshold 0.30
+
+KEY OBSERVATIONS:
+-----------------
+
+1. A total of 21 classification thresholds were evaluated.
+
+2. Threshold 0.37 achieved the highest F1-score of 76.81%.
+
+3. Threshold 0.46 achieved the highest accuracy of 75.07%.
+
+4. Lower thresholds improved recall but increased false positives.
+
+5. Higher thresholds improved precision but increased false negatives.
+
+6. Fine-grained testing improved the best F1-score from
+   76.70% to 76.81% compared with Experiment 03.
+
+RESEARCH FINDING:
+-----------------
+
+Fine-grained threshold evaluation demonstrates that
+classification performance is sensitive to threshold
+selection.
+
+A threshold of 0.37 provides the best F1-score among
+the evaluated thresholds on the development validation set.
+
+The results establish a threshold optimization baseline
+for the proposed Genetic Algorithm-based approach.
+
+LIMITATIONS:
+------------
+
+1. The same development validation set was used for
+   threshold selection.
+
+2. Independent testing is required to verify the
+   selected threshold.
+
+3. Performance on unseen generators remains unverified.
+
+CONCLUSION:
+-----------
+
+Experiment 04 successfully identified 0.37 as the
+best tested classification threshold based on F1-score.
+
+The experiment demonstrates the trade-off between
+precision, recall, false positives and false negatives.
+
+These findings provide a foundation for the next stage
+of VERITAS: Genetic Algorithm-Based Optimization.
+
+STATUS: COMPLETED
+=======================================

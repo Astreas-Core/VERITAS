@@ -1,0 +1,47 @@
+VERITAS — EXPERIMENT 09
+EfficientNet-B0 + ViT-Tiny Generator-Wise Ensemble Evaluation
+
+OBJECTIVE
+Evaluate the generator-wise performance of the equal-weight soft-voting ensemble.
+
+CONFIGURATION
+EfficientNet-B0: Fine-tuned
+ViT-Tiny: Fine-tuned
+Ensemble Method: Soft Voting
+Model Weights: 50% EfficientNet + 50% ViT
+Validation Images: 5,600
+
+GENERATOR-WISE RESULTS
+
+Generator       Images    Accuracy    False Positives    False Negatives
+ADM             400       63.50%      0                  146
+BigGAN          400       97.00%      0                   12
+GLIDE           400       96.75%      0                   13
+Midjourney      400       68.00%      0                  128
+Real            2800      74.86%      704                  0
+SD15            400       87.25%      0                   51
+VQDM            400       70.50%      0                  118
+Wukong          400       83.00%      0                   68
+
+OBSERVATIONS
+
+1. BigGAN achieved the highest accuracy at 97.00%.
+2. GLIDE achieved 96.75%.
+3. ADM and Midjourney remain challenging.
+4. Real-image accuracy reached 74.86%.
+5. The ensemble produced 704 false positives on real images.
+6. Ensemble performance improved over both individual models on some generators but not all.
+7. Equal-weight soft voting does not provide optimal performance across every generator.
+
+CONCLUSION
+
+The ensemble demonstrated strong performance on BigGAN and GLIDE. However, performance varied across generators, indicating that fixed equal weighting may not be optimal.
+
+These findings motivate the investigation of adaptive ensemble weighting using a Genetic Algorithm.
+
+LIMITATIONS
+
+Results are from the development validation split. The untouched official validation dataset remains reserved for final evaluation.
+
+RESULT FILE
+experiments/ensemble_generators_09.csv

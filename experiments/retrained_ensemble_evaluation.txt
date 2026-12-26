@@ -1,0 +1,19 @@
+VERITAS RETRAINED ENSEMBLE EVALUATION (WITH SCREENSHOT ADAPTATION)
+====================================================================
+Optimal Config: w_eff=0.6000, w_vit=0.4000, threshold=0.4050
+
+Tiny-GenImage Val (5600 imgs): Acc=88.50% | Prec=89.57% | Rec=87.14% | F1=88.34% | AUC=0.9419
+Combined Val      (5738 imgs): Acc=88.74% | Prec=89.51% | Rec=87.14% | F1=88.31% | AUC=0.9435
+
+UNSEEN HOLDOUT SCREENSHOTS (146 imgs): Classified REAL=145 | False-Positive AI=1 (0.68% FPR)
+
+GENERATOR-WISE ACCURACY:
+  ADM              ( 400 imgs): 54.50%
+  BigGAN           ( 400 imgs): 99.50%
+  GLIDE            ( 400 imgs): 99.00%
+  Midjourney       ( 400 imgs): 94.25%
+  Real             (2800 imgs): 89.86%
+  Real_Screenshot  ( 138 imgs): 98.55%
+  SD15             ( 400 imgs): 97.75%
+  VQDM             ( 400 imgs): 68.75%
+  Wukong           ( 400 imgs): 96.25%

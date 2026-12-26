@@ -1,0 +1,60 @@
+VERITAS — EXPERIMENT 06
+ViT-Tiny Partial Fine-Tuning
+
+OBJECTIVE
+Improve the ViT-Tiny baseline by fine-tuning its final two transformer blocks, normalization layer, and classification head.
+
+CONFIGURATION
+Architecture: ViT-Tiny
+Batch Size: 8
+Epochs: 2
+Backbone Learning Rate: 0.00001
+Classification Head Learning Rate: 0.0001
+Trainable Parameters: 890,498
+Device: NVIDIA RTX 3050 6GB Laptop GPU
+Dataset: Tiny-GenImage
+Training Images: 22,400
+Validation Images: 5,600
+
+RESULTS
+
+Epoch 1:
+Training Loss: 0.5629
+Validation Loss: 0.5295
+Accuracy: 73.70%
+Precision: 71.37%
+Recall: 79.14%
+F1 Score: 75.06%
+
+Epoch 2:
+Training Loss: 0.5211
+Validation Loss: 0.5108
+Accuracy: 74.86%
+Precision: 71.93%
+Recall: 81.54%
+F1 Score: 76.43%
+
+BEST CHECKPOINT
+models/checkpoints/vit_tiny_finetuned.pth
+
+BASELINE COMPARISON
+
+Metric          Baseline     Fine-Tuned
+Accuracy        69.50%       74.86%
+Precision       71.21%       71.93%
+Recall          65.46%       81.54%
+F1 Score        68.22%       76.43%
+Validation Loss 0.5991       0.5108
+
+OBSERVATIONS
+1. Fine-tuning improved overall classification performance.
+2. Recall increased substantially.
+3. F1 score improved by 8.21 percentage points.
+4. Validation loss decreased.
+5. ViT-Tiny achieved better recall and F1 than the current fine-tuned EfficientNet-B0 model, while EfficientNet retained higher precision.
+
+CONCLUSION
+Partial fine-tuning improved ViT-Tiny performance on the development validation dataset. The model is now a stronger candidate for the planned multi-model ensemble.
+
+LIMITATIONS
+Results are specific to the current development validation split. Performance on the untouched official validation dataset and unseen generators remains to be evaluated.

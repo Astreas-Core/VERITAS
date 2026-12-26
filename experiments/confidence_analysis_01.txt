@@ -1,0 +1,30 @@
+VERITAS CONFIDENCE ANALYSIS
+===========================
+
+Model: EfficientNet-B0
+Dataset: Tiny-GenImage
+Validation Images: 5600
+
+AI CORRECT:
+Count: 2230
+Mean Confidence: 0.7258
+
+AI FALSE NEGATIVE:
+Count: 570
+Mean Confidence: 0.6182
+
+REAL CORRECT:
+Count: 1579
+Mean Confidence: 0.6818
+
+REAL FALSE POSITIVE:
+Count: 1221
+Mean Confidence: 0.6489
+
+OBSERVATION:
+Correct predictions generally have higher average
+confidence than incorrect predictions.
+
+However, confidence distributions overlap.
+Softmax confidence should not be interpreted as
+a calibrated probability of authenticity.

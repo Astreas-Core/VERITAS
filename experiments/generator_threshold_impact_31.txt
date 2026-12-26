@@ -1,0 +1,30 @@
+VERITAS EXPERIMENT 31
+GENERATOR-WISE THRESHOLD IMPACT ANALYSIS
+===========================================================================
+
+Official images: 7000
+EfficientNet weight: 0.45
+ViT-Tiny weight: 0.55
+
+Threshold comparison:
+Default threshold: 0.50
+Development-selected threshold: 0.44
+
+===========================================================================
+GENERATOR-WISE RESULTS
+ generator     category  default_recall  selected_recall  recall_change  default_FN  selected_FN  FN_change  default_specificity  selected_specificity  specificity_change  default_FP  selected_FP  FP_change
+       ADM AI-generated           0.532            0.610          0.078       234.0        195.0      -39.0                  NaN                   NaN                 NaN         NaN          NaN        NaN
+    BigGAN AI-generated           0.976            0.988          0.012        12.0          6.0       -6.0                  NaN                   NaN                 NaN         NaN          NaN        NaN
+     GLIDE AI-generated           0.962            0.980          0.018        19.0         10.0       -9.0                  NaN                   NaN                 NaN         NaN          NaN        NaN
+Midjourney AI-generated           0.700            0.792          0.092       150.0        104.0      -46.0                  NaN                   NaN                 NaN         NaN          NaN        NaN
+      Real         Real             NaN              NaN            NaN         NaN          NaN        NaN             0.810857              0.732286           -0.078571       662.0        937.0      275.0
+      SD15 AI-generated           0.842            0.906          0.064        79.0         47.0      -32.0                  NaN                   NaN                 NaN         NaN          NaN        NaN
+      VQDM AI-generated           0.594            0.676          0.082       203.0        162.0      -41.0                  NaN                   NaN                 NaN         NaN          NaN        NaN
+    Wukong AI-generated           0.856            0.900          0.044        72.0         50.0      -22.0                  NaN                   NaN                 NaN         NaN          NaN        NaN
+
+===========================================================================
+INTERPRETATION
+For AI-generated generator subsets, recall and false-negative rates are reported. Genuine-image specificity is not applicable to these subsets.
+For the Real subset, specificity and false-positive counts are reported. AI recall is not applicable to this subset.
+A lower threshold may improve detection for some generators while increasing false positives on genuine images.
+This analysis evaluates the impact of two previously specified thresholds. It does not establish generalization to unseen generators.

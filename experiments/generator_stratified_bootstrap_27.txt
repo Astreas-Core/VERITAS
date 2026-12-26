@@ -1,0 +1,49 @@
+VERITAS EXPERIMENT 27
+GENERATOR-STRATIFIED PAIRED BOOTSTRAP
+===========================================================================
+
+DATASET: Development
+---------------------------------------------------------------------------
+
+Fixed Ensemble vs EfficientNet
+ROC-AUC difference: 0.0317
+95% CI: [0.0258, 0.0375]
+Valid bootstrap samples: 2000
+Interpretation: Positive difference across the 95% confidence interval.
+Average Precision difference: 0.0392
+95% CI: [0.0317, 0.0466]
+Valid bootstrap samples: 2000
+Interpretation: Positive difference across the 95% confidence interval.
+
+Fixed Ensemble vs ViT-Tiny
+ROC-AUC difference: 0.0268
+95% CI: [0.0220, 0.0318]
+Valid bootstrap samples: 2000
+Interpretation: Positive difference across the 95% confidence interval.
+Average Precision difference: 0.0277
+95% CI: [0.0198, 0.0357]
+Valid bootstrap samples: 2000
+Interpretation: Positive difference across the 95% confidence interval.
+
+DATASET: Official
+---------------------------------------------------------------------------
+
+Fixed Ensemble vs EfficientNet
+ROC-AUC difference: 0.0271
+95% CI: [0.0224, 0.0323]
+Valid bootstrap samples: 2000
+Interpretation: Positive difference across the 95% confidence interval.
+Average Precision difference: 0.0298
+95% CI: [0.0241, 0.0355]
+Valid bootstrap samples: 2000
+Interpretation: Positive difference across the 95% confidence interval.
+
+Fixed Ensemble vs ViT-Tiny
+ROC-AUC difference: 0.0282
+95% CI: [0.0242, 0.0323]
+Valid bootstrap samples: 2000
+Interpretation: Positive difference across the 95% confidence interval.
+Average Precision difference: 0.0268
+95% CI: [0.0210, 0.0328]
+Valid bootstrap samples: 2000
+Interpretation: Positive difference across the 95% confidence interval.

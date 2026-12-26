@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F4F1EA">
+    <title>VERITAS // Neural Image Forensics</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- INTERACTIVE FLUID NEURAL CONSTELLATION CANVAS -->
+    <canvas id="neural-canvas" aria-hidden="true"></canvas>
+    <div class="aurora-mesh" aria-hidden="true"></div>
+
+    <!-- APP SHELL -->
+    <div class="app-shell">
+
+        <!-- TOP COMMAND BAR -->
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-orb"><span>V</span></div>
+                <div class="brand-text">
+                    <strong>VERITAS</strong>
+                    <span>NEURAL FORENSICS OS</span>
+                </div>
+            </div>
+
+            <!-- FLUID MORPHING VIEW SWITCHER -->
+            <nav class="view-switcher" role="tablist" aria-label="Workspace Views">
+                <div class="switcher-pill" id="switcher-pill"></div>
+                <button class="switch-btn active" data-view="studio" role="tab" aria-selected="true">
+                    <span>01</span> Studio
+                </button>
+                <button class="switch-btn" data-view="simulator" role="tab" aria-selected="false">
+                    <span>02</span> Threshold Lab
+                </button>
+                <button class="switch-btn" data-view="architecture" role="tab" aria-selected="false">
+                    <span>03</span> Neural Core
+                </button>
+                <button class="switch-btn" data-view="timeline" role="tab" aria-selected="false">
+                    <span>04</span> Timeline
+                </button>
+            </nav>
+
+            <div class="topbar-right">
+                <a href="https://github.com/Astreas-Core/VERITAS" target="_blank" rel="noopener noreferrer" class="github-link" title="View VERITAS on GitHub">
+                    <span>GitHub</span>
+                    <span>↗</span>
+                </a>
+                <button type="button" class="theme-toggle" id="theme-toggle" title="Toggle Dark / Light Theme">
+                    <span id="theme-icon">☀</span>
+                    <span id="theme-label">Light</span>
+                </button>
+                <div class="topbar-status">
+                    <span class="pulse-ring"></span>
+                    <span class="status-label">CUDA · 3-MODEL ENSEMBLE</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN INTERACTIVE STAGE -->
+        <main class="stage">
+
+            <!-- ==========================================
+                 VIEW 1: INTERACTIVE FORENSICS STUDIO
+            =========================================== -->
+            <section class="view-panel active" id="view-studio">
+                <div class="studio-grid">
+
+                    <!-- LEFT: INTERACTIVE DROPZONE & FORENSICS CANVAS -->
+                    <div class="panel-card drop-panel" id="upload-area">
+                        <input type="file" id="image-input" accept="image/png, image/jpeg, image/webp" hidden>
+
+                        <div class="panel-header">
+                            <span class="mono-tag">INPUT // DROP, BROWSE, PASTE OR URL</span>
+                            <div class="lens-controls" id="lens-modes" hidden>
+                                <div class="lens-modes">
+                                    <button type="button" class="lens-btn active" data-filter="original">Original</button>
+                                    <button type="button" class="lens-btn" data-filter="heatmap" id="heatmap-btn" disabled>Heatmap</button>
+                                    <button type="button" class="lens-btn" data-filter="edges">Edges</button>
+                                    <button type="button" class="lens-btn" data-filter="noise">Noise</button>
+                                </div>
+                                <button type="button" class="split-toggle" id="split-toggle" title="Compare Original vs Filter">Split</button>
+                            </div>
+                        </div>
+
+                        <!-- EMPTY STATE -->
+                        <div class="empty-drop" id="upload-empty-state">
+                            <div class="portal-ring">
+                                <div class="portal-core">↑</div>
+                            </div>
+                            <h1>Drop an image to inspect its reality.</h1>
+                            <p>Supports JPG, PNG, WEBP up to 10 MB. Or press <kbd>Ctrl</kbd> + <kbd>V</kbd> anywhere.</p>
+                            <div class="drop-actions">
+                                <button type="button" class="btn-neon" id="select-image">
+                                    <span>Select Image</span>
+                                    <span class="btn-arrow">→</span>
+                                </button>
+                            </div>
+                            <form class="url-scan-form" id="url-scan-form">
+                                <input type="url" id="url-input" placeholder="Or paste full-res image URL (https://...)" required>
+                                <button type="submit" class="btn-subtle" id="url-scan-btn">Scan URL</button>
+                            </form>
+                            <div class="url-error" id="url-error" hidden></div>
+                        </div>
+
+                        <!-- PREVIEW + INTERACTIVE FORENSICS CANVAS -->
+                        <div class="preview-stage" id="image-preview-container" hidden>
+                            <div class="canvas-wrap" id="preview-frame">
+                                <img id="image-preview" alt="Uploaded preview" hidden>
+                                <canvas id="forensics-canvas"></canvas>
+                                <div class="split-handle" id="split-handle" hidden>
+                                    <div class="split-knob">⇆</div>
+                                </div>
+                                <div class="loupe" id="loupe" hidden></div>
+
+                                <div class="scan-overlay" id="scan-overlay" hidden>
+                                    <div class="scan-grid"></div>
+                                    <div class="scan-corners">
+                                        <span></span><span></span><span></span><span></span>
+                                    </div>
+                                    <div class="scan-nodes">
+                                        <i></i><i></i><i></i><i></i><i></i><i></i>
+                                    </div>
+                                    <div class="scan-beam"></div>
+                                    <div class="scan-hud" id="scan-hud-text">INITIALIZING NEURAL MATRIX…</div>
+                                </div>
+                            </div>
+
+                            <div class="studio-controls">
+                                <div class="file-pill">
+                                    <span class="file-dot"></span>
+                                    <span id="selected-filename">image.jpg</span>
+                                </div>
+                                <div class="ctrl-btns">
+                                    <button type="button" class="btn-subtle" id="remove-image">Clear</button>
+                                    <button type="button" class="btn-neon" id="analyze-image">
+                                        <span>Run Neural Scan</span>
+                                        <span class="btn-arrow">⚡</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: LIVE VERDICT GAUGE & TELEMETRY -->
+                    <div class="panel-card verdict-panel">
+                        <div class="panel-header">
+                            <span class="mono-tag">TELEMETRY // ENSEMBLE OUTPUT</span>
+                            <span class="mono-tag accent-cyan">CUTOFF 36.0%</span>
+                        </div>
+
+                        <!-- IDLE STATE -->
+                        <div class="verdict-idle" id="verdict-idle">
+                            <div class="idle-orbit">
+                                <svg viewBox="0 0 120 120" class="orbit-svg">
+                                    <circle cx="60" cy="60" r="52" class="orbit-track" />
+                                    <circle cx="60" cy="60" r="52" class="orbit-arc" />
+                                </svg>
+                                <span class="idle-pct">READY</span>
+                            </div>
+                            <h3>Awaiting Visual Input</h3>
+                            <p>
+                                Upload or paste an image on the left. Hover over the preview to
+                                activate the pixel loupe, or switch filters to inspect edge &amp; noise patterns.
+                            </p>
+                            <div class="quick-stats">
+                                <div><strong>95.2%</strong><span>Val Acc</span></div>
+                                <div><strong>0.985</strong><span>ROC-AUC</span></div>
+                                <div><strong>2.05%</strong><span>UI FPR</span></div>
+                            </div>
+                        </div>
+
+                        <!-- RESULT STATE -->
+                        <div class="verdict-live" id="analysis-result" hidden></div>
+
+                        <!-- SESSION HISTORY STRIP -->
+                        <div class="history-strip" id="history-strip" hidden>
+                            <span class="mono-tag">RECENT SCANS</span>
+                            <div class="history-items" id="history-items"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 VIEW 2: INTERACTIVE THRESHOLD & BENCHMARK LAB
+            =========================================== -->
+            <section class="view-panel" id="view-simulator">
+                <div class="lab-grid">
+                    <div class="panel-card lab-controls">
+                        <span class="mono-tag">INTERACTIVE CALIBRATION</span>
+                        <h2>Decision Threshold Simulator</h2>
+                        <p>
+                            Drag the cutoff slider to see how VERITAS balances AI detection sensitivity
+                            against false positives across 7,138 validation images.
+                        </p>
+
+                        <div class="preset-row">
+                            <button type="button" class="preset-btn" data-thr="25">Catch All AI (25%)</button>
+                            <button type="button" class="preset-btn active" data-thr="36">Optimal v5 (36%)</button>
+                            <button type="button" class="preset-btn" data-thr="55">Strict / Low FP (55%)</button>
+                        </div>
+
+                        <div class="slider-box">
+                            <div class="slider-top">
+                                <span>AI Decision Threshold</span>
+                                <strong id="sim-threshold-val">36%</strong>
+                            </div>
+                            <input type="range" id="sim-slider" min="20" max="80" value="36" step="1">
+                            <div class="slider-scale">
+                                <span>20% (High Recall)</span>
+                                <span>36% (Optimal)</span>
+                                <span>80% (Strict)</span>
+                            </div>
+                        </div>
+
+                        <div class="sim-metrics">
+                            <div class="sim-card">
+                                <span>Accuracy</span>
+                                <strong id="sim-acc">95.36%</strong>
+                            </div>
+                            <div class="sim-card">
+                                <span>Precision</span>
+                                <strong id="sim-prec">96.84%</strong>
+                            </div>
+                            <div class="sim-card">
+                                <span>Recall</span>
+                                <strong id="sim-rec">92.76%</strong>
+                            </div>
+                            <div class="sim-card">
+                                <span>Screenshot FPR</span>
+                                <strong id="sim-fpr">1.37%</strong>
+                            </div>
+                        </div>
+
+                        <div class="cm-box">
+                            <span class="mono-tag">SIMULATED CONFUSION MATRIX (8,038 VAL IMAGES)</span>
+                            <div class="cm-grid">
+                                <div class="cm-cell good"><span>TRUE REAL</span><strong id="cm-tn">4,273</strong></div>
+                                <div class="cm-cell warn"><span>FALSE AI (FP)</span><strong id="cm-fp">132</strong></div>
+                                <div class="cm-cell warn"><span>MISSED AI (FN)</span><strong id="cm-fn">263</strong></div>
+                                <div class="cm-cell good"><span>CAUGHT AI (TP)</span><strong id="cm-tp">3,370</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card lab-generators">
+                        <span class="mono-tag">BENCHMARK // PER-GENERATOR ACCURACY</span>
+                        <h3>Holdout &amp; Validation Breakdown</h3>
+                        <div class="gen-bars" id="gen-bars"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 VIEW 3: INTERACTIVE NEURAL ARCHITECTURE
+            =========================================== -->
+            <section class="view-panel" id="view-architecture">
+                <div class="arch-layout">
+                    <div class="arch-nodes">
+                        <button type="button" class="node-card active" data-model="clip">
+                            <span class="node-weight">65% WEIGHT</span>
+                            <h3>CLIP ViT-B/16</h3>
+                            <p>OpenAI Contrastive Vision Transformer</p>
+                        </button>
+                        <button type="button" class="node-card" data-model="effnet">
+                            <span class="node-weight">17.5% WEIGHT</span>
+                            <h3>EfficientNet-B0</h3>
+                            <p>Compound-Scaled Local Texture CNN</p>
+                        </button>
+                        <button type="button" class="node-card" data-model="vit">
+                            <span class="node-weight">17.5% WEIGHT</span>
+                            <h3>ViT-Tiny</h3>
+                            <p>Global 16×16 Patch Attention</p>
+                        </button>
+                        <div class="panel-card evolution-card">
+                            <span class="mono-tag">TRAINING PROGRESSION</span>
+                            <div class="evo-row"><span>v1 Baseline (Frozen)</span><strong>77.9%</strong></div>
+                            <div class="evo-row"><span>v2 Full Fine-Tune</span><strong>88.5%</strong></div>
+                            <div class="evo-row"><span>v3 + CLIP + Modern</span><strong>95.2%</strong></div>
+                            <div class="evo-row active"><span>v5 + Flux + GPT-Img-1</span><strong>95.4%</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card arch-inspector" id="arch-inspector"></div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 VIEW 4: FULL PROJECT TIMELINE & PROGRESS
+            =========================================== -->
+            <section class="view-panel" id="view-timeline">
+                <div class="panel-card timeline-shell">
+                    <div class="timeline-top">
+                        <div>
+                            <span class="mono-tag">ROADMAP // PHASE 01 TO PHASE 13</span>
+                            <h2>VERITAS Development Timeline</h2>
+                            <p>From initial AI detection concept to a 3-backbone Deepfake-Aware Digital Trust Platform.</p>
+                        </div>
+                        <div class="timeline-progress-box">
+                            <div class="tp-row">
+                                <span>OVERALL MILESTONE PROGRESS</span>
+                                <strong id="tl-pct">92% (12 / 13 PHASES)</strong>
+                            </div>
+                            <div class="tp-track"><div class="tp-fill" style="width: 92.3%"></div></div>
+                            <div class="tl-filters">
+                                <button type="button" class="tl-filter active" data-filter="all">All (13)</button>
+                                <button type="button" class="tl-filter" data-filter="completed">Completed (12)</button>
+                                <button type="button" class="tl-filter" data-filter="in_progress">In Progress (1)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-grid" id="timeline-grid"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

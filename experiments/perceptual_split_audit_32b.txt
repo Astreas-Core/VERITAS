@@ -1,0 +1,21 @@
+VERITAS EXPERIMENT 32B
+PERCEPTUAL SPLIT LEAKAGE AUDIT
+===========================================================================
+
+Training images: 22,400
+Development images: 5,600
+Maximum Hamming distance: 4
+
+Potential cross-split matches: 2
+
+MATCHES BY HAMMING DISTANCE
+Distance 0: 0
+Distance 1: 0
+Distance 2: 0
+Distance 3: 0
+Distance 4: 2
+
+IMPORTANT LIMITATIONS
+Perceptual matches are candidates for manual review, not proof of dataset leakage.
+A low Hamming distance can occur between genuinely different images with similar visual composition.
+This audit compares Training and Development only. Official validation still requires a separate audit.

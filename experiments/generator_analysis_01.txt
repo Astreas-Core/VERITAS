@@ -1,0 +1,27 @@
+VERITAS GENERATOR-WISE ANALYSIS
+================================
+
+Model: EfficientNet-B0
+Checkpoint: efficientnet_b0_first.pth
+Validation Samples: 5600
+
+BEST PERFORMING GENERATORS:
+1. GLIDE - 94.25%
+2. BigGAN - 91.25%
+
+WEAKEST PERFORMING GENERATORS:
+1. VQDM - 63.75%
+2. ADM - 71.50%
+
+REAL IMAGE ACCURACY:
+56.39%
+
+REAL IMAGE FALSE POSITIVES:
+1221 / 2800
+
+OBSERVATION:
+The model demonstrates uneven detection performance
+across different AI generators.
+
+Further investigation is required to improve real-image
+classification and generalization.

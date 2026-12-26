@@ -1,0 +1,134 @@
+VERITAS — EXPERIMENT 12
+IMAGE ROBUSTNESS TESTING
+
+=======================================================
+1. OBJECTIVE
+=======================================================
+
+The objective was to evaluate the robustness of EfficientNet-B0,
+ViT-Tiny, Fixed Ensemble and GA Ensemble under different image
+quality conditions.
+
+The development validation dataset containing 5,600 images was
+used.
+
+Image transformations:
+- Original images
+- JPEG quality 90
+- JPEG quality 70
+- JPEG quality 50
+- Resolution reduction to 128 × 128
+- Resolution reduction to 64 × 64
+
+No model retraining was performed.
+
+=======================================================
+2. ORIGINAL IMAGE RESULTS
+=======================================================
+
+Model             Accuracy    F1 Score
+---------------------------------------
+EfficientNet       74.64%      73.77%
+ViT-Tiny           74.86%      76.43%
+Fixed Ensemble     77.86%      78.50%
+GA Ensemble        78.11%      78.40%
+
+The GA Ensemble achieved the highest original-image accuracy.
+
+=======================================================
+3. JPEG COMPRESSION RESULTS
+=======================================================
+
+Model             JPEG 90    JPEG 70    JPEG 50
+------------------------------------------------
+EfficientNet       74.23%     73.43%     69.29%
+ViT-Tiny           73.68%     72.86%     72.00%
+Fixed Ensemble     77.12%     75.18%     72.66%
+GA Ensemble        77.45%     76.07%     73.27%
+
+Performance declined as JPEG compression increased.
+
+The GA Ensemble achieved the highest accuracy at all three
+JPEG compression levels.
+
+=======================================================
+4. RESOLUTION ROBUSTNESS RESULTS
+=======================================================
+
+Model             Original    128x128    64x64
+------------------------------------------------
+EfficientNet       74.64%      58.73%     53.09%
+ViT-Tiny           74.86%      54.23%     50.20%
+Fixed Ensemble     77.86%      54.59%     50.34%
+GA Ensemble        78.11%      55.20%     50.38%
+
+Resolution reduction caused a substantial decline in
+classification performance.
+
+At 64 × 64 resolution, all models approached chance-level
+accuracy.
+
+=======================================================
+5. PRECISION-RECALL OBSERVATIONS
+=======================================================
+
+At lower resolutions, recall increased substantially while
+precision decreased.
+
+GA Ensemble:
+
+Original:
+Precision: 77.36%
+Recall: 79.46%
+
+Resolution 128:
+Precision: 52.79%
+Recall: 98.36%
+
+Resolution 64:
+Precision: 50.19%
+Recall: 99.86%
+
+This indicates a strong tendency to classify images as
+AI-generated after severe resolution reduction.
+
+High recall in this situation does not indicate reliable
+classification.
+
+=======================================================
+6. RESEARCH INTERPRETATION
+=======================================================
+
+The experiment demonstrates that image quality has a
+significant influence on AI-generated image detection.
+
+JPEG compression caused a moderate decline in performance.
+
+Resolution reduction caused a much larger decline,
+particularly at 64 × 64 pixels.
+
+The ensemble models showed better overall accuracy than
+individual models under most tested conditions.
+
+However, ensemble learning did not eliminate the sensitivity
+to image resolution.
+
+=======================================================
+7. CONCLUSION
+=======================================================
+
+Experiment 12 demonstrates that VERITAS currently handles
+moderate JPEG compression better than severe resolution
+reduction.
+
+Low-resolution images represent an important limitation
+that must be considered when designing a practical
+AI-generated image detection platform.
+
+Future improvements should investigate resolution-aware
+preprocessing, image-quality assessment and robustness
+training.
+
+=======================================================
+STATUS: COMPLETED
+=======================================================

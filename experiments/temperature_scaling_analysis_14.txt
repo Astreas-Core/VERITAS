@@ -1,0 +1,82 @@
+VERITAS — EXPERIMENT 14
+TEMPERATURE SCALING AND CONFIDENCE CALIBRATION
+
+OBJECTIVE
+
+To investigate whether temperature scaling can improve the confidence calibration of EfficientNet, ViT-Tiny, Fixed Ensemble, and GA Ensemble without retraining their neural network weights.
+
+OPTIMIZED TEMPERATURES
+
+EfficientNet: 0.8077
+ViT-Tiny: 1.0991
+
+RESULTS
+
+EfficientNet Original:
+Accuracy: 74.6429%
+ECE: 0.0332
+Brier Score: 0.1709
+
+EfficientNet Calibrated:
+Accuracy: 74.6429%
+ECE: 0.0037
+Brier Score: 0.1695
+
+ViT-Tiny Original:
+Accuracy: 74.8571%
+ECE: 0.0166
+Brier Score: 0.1688
+
+ViT-Tiny Calibrated:
+Accuracy: 74.8571%
+ECE: 0.0104
+Brier Score: 0.1687
+
+Fixed Ensemble Original:
+Accuracy: 77.8571%
+ECE: 0.0631
+Brier Score: 0.1564
+
+Fixed Ensemble Calibrated:
+Accuracy: 77.9107%
+ECE: 0.0570
+Brier Score: 0.1553
+
+GA Ensemble Original:
+Accuracy: 77.8571%
+ECE: 0.0627
+Brier Score: 0.1564
+
+GA Ensemble Calibrated:
+Accuracy: 77.8571%
+ECE: 0.0564
+Brier Score: 0.1553
+
+OBSERVATIONS
+
+1. EfficientNet achieved the largest ECE improvement.
+2. ViT-Tiny also showed improved calibration.
+3. Both ensemble configurations achieved lower ECE after calibration.
+4. Fixed Ensemble accuracy increased slightly.
+5. GA Ensemble accuracy remained unchanged.
+6. Temperature scaling improved calibration without retraining model weights.
+
+CONCLUSION
+
+Temperature scaling demonstrated promising calibration improvements across all evaluated models.
+
+EfficientNet achieved the lowest calibrated ECE of 0.0037.
+
+The ensemble configurations also showed improved ECE and Brier Scores, although their calibration error remained higher than that of the individual models.
+
+These findings suggest that temperature scaling can improve the reliability of model confidence scores.
+
+Further evaluation on the untouched official validation dataset is necessary to determine whether these improvements generalize.
+
+OUTPUT FILES
+
+experiments/temperature_scaling_14.csv
+experiments/temperature_reliability_14.png
+experiments/temperature_scaling_analysis_14.txt
+
+STATUS: COMPLETED

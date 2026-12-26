@@ -1,0 +1,21 @@
+VERITAS EXPERIMENT 33D
+LEAKAGE-ADJUSTED OFFICIAL EVALUATION
+===========================================================================
+
+Original Official Validation images: 7000
+Excluded confirmed duplicate images: 1
+Adjusted evaluation images: 6999
+Excluded prediction index: 66
+Original experiment results preserved.
+
+ADJUSTED MODEL RESULTS
+         Model  Images  Accuracy (%)  Precision (%)  Recall (%)   F1 (%)  Balanced Accuracy (%)  ROC-AUC  Average Precision   TN  FP   FN   TP
+  EfficientNet    6999      75.63938       80.47538    67.71429 73.54538               75.64051  0.84700            0.84457 2924 575 1130 2370
+      ViT-Tiny    6999      76.99671       75.65147    79.62857 77.58909               76.99634  0.84574            0.84741 2602 897  713 2787
+Fixed Ensemble    6999      79.59709       80.85170    77.57143 79.17760               79.59737  0.87402            0.87427 2856 643  785 2715
+   GA Ensemble    6999      79.49707       81.91654    75.71429 78.69339               79.49761  0.87390            0.87423 2914 585  850 2650
+
+LIMITATIONS
+This adjustment excludes one confirmed visual duplicate.
+It does not establish complete source-level independence.
+The results remain limited to the dataset's represented generators.

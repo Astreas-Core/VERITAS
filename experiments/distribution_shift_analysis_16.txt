@@ -1,0 +1,95 @@
+VERITAS — EXPERIMENT 16
+DISTRIBUTION SHIFT ANALYSIS
+
+OBJECTIVE
+
+To investigate differences between development and official validation datasets by comparing model confidence distributions, classification performance, class-wise confidence, and generator-wise performance.
+
+DATASETS
+
+Development Validation: 5,600 images
+Official Validation: 7,000 images
+
+Models:
+1. EfficientNet
+2. ViT-Tiny
+3. Fixed Ensemble
+
+OVERALL RESULTS
+
+EfficientNet:
+Development Accuracy: 74.6429%
+Official Accuracy: 75.6429%
+Development Confidence: 71.3237%
+Official Confidence: 72.3795%
+
+ViT-Tiny:
+Development Accuracy: 74.8571%
+Official Accuracy: 77.0143%
+Development Confidence: 76.3343%
+Official Confidence: 76.6640%
+
+Fixed Ensemble:
+Development Accuracy: 77.8571%
+Official Accuracy: 79.6143%
+Development Confidence: 71.5439%
+Official Confidence: 72.2726%
+
+GENERATOR-WISE OBSERVATIONS
+
+EfficientNet:
+ADM accuracy decreased from 56.75% to 46.40%.
+VQDM accuracy decreased from 54.75% to 44.80%.
+
+ViT-Tiny:
+ADM accuracy decreased from 65.50% to 54.80%.
+VQDM accuracy decreased from 75.00% to 66.80%.
+
+Fixed Ensemble:
+ADM accuracy decreased from 63.50% to 52.80%.
+VQDM accuracy decreased from 70.50% to 58.60%.
+
+KS STATISTICAL TEST
+
+EfficientNet:
+KS Statistic: 0.035786
+P-value: 0.000676
+
+ViT-Tiny:
+KS Statistic: 0.018000
+P-value: 0.262677
+
+Fixed Ensemble:
+KS Statistic: 0.032214
+P-value: 0.003071
+
+KEY OBSERVATIONS
+
+1. EfficientNet showed a statistically significant confidence-distribution difference.
+2. Fixed Ensemble also showed a statistically significant difference.
+3. ViT-Tiny did not show a statistically significant confidence-distribution difference.
+4. ADM and VQDM demonstrated notable generator-wise performance differences.
+5. Overall confidence distributions alone do not explain every calibration difference.
+6. Generator-specific behavior should be investigated further.
+
+CONCLUSION
+
+The experiment identified measurable differences between development and official validation predictions.
+
+EfficientNet and Fixed Ensemble exhibited statistically significant confidence-distribution differences, while ViT-Tiny did not.
+
+The generator-wise results also revealed weaker generalization for certain AI image generators, particularly ADM and VQDM.
+
+These findings suggest that distribution differences and generator-specific generalization are important considerations when developing reliable AI-generated image detection systems.
+
+The KS test identifies distribution differences but does not establish their underlying cause.
+
+OUTPUT FILES
+
+experiments/distribution_shift_predictions_16.csv
+experiments/distribution_shift_summary_16.csv
+experiments/distribution_shift_class_analysis_16.csv
+experiments/distribution_shift_generators_16.csv
+experiments/distribution_shift_ks_16.csv
+
+STATUS: COMPLETED

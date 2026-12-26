@@ -1,0 +1,35 @@
+VERITAS — EXPERIMENT 07
+ViT-Tiny Fine-Tuned Generator-Wise Evaluation
+
+OBJECTIVE
+Evaluate the fine-tuned ViT-Tiny model separately across real images and seven AI image generators.
+
+RESULTS
+
+Generator       Images    Accuracy    False Positives    False Negatives
+ADM             400       65.50%      0                  138
+BigGAN          400       94.75%      0                   21
+GLIDE           400       94.50%      0                   22
+Midjourney      400       68.25%      0                  127
+Real            2800      68.18%      891                  0
+SD15            400       88.75%      0                   45
+VQDM            400       75.00%      0                  100
+Wukong          400       84.00%      0                   64
+
+OBSERVATIONS
+
+1. BigGAN achieved the highest accuracy at 94.75%.
+2. GLIDE achieved 94.50%.
+3. SD15 achieved 88.75%.
+4. ADM and Midjourney remain challenging.
+5. Real-image accuracy decreased from 73.54% to 68.18% compared with the ViT baseline.
+6. Real-image false positives increased from 741 to 891.
+7. Fine-tuning improved detection across all seven AI generators, but introduced a trade-off in real-image classification.
+
+CONCLUSION
+
+Partial fine-tuning substantially improved generator-wise AI detection performance. However, the increase in false positives demonstrates that improved AI detection must be balanced against reliable real-image recognition.
+
+LIMITATIONS
+
+Results are from the development validation split and are not final generalization results. The untouched official validation dataset remains reserved for later evaluation.

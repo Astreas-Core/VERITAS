@@ -1,0 +1,76 @@
+VERITAS EXPERIMENT 20
+FALSE NEGATIVE ANALYSIS
+=================================================================
+
+Objective:
+Analyze AI-generated images incorrectly classified as genuine.
+
+Metrics:
+False negative rate, AI recall and false-negative confidence.
+
+    Dataset  Generator          Model  AI Images  False Negatives  False Negative Rate (%)  AI Recall (%)  Mean FN AI Probability (%)  Mean FN Confidence (%)
+Development        ADM   EfficientNet        400              173                    43.25          56.75                       35.59                   64.41
+Development        ADM Fixed Ensemble        400              146                    36.50          63.50                       36.15                   63.85
+Development        ADM       ViT-Tiny        400              138                    34.50          65.50                       32.66                   67.34
+Development     BigGAN   EfficientNet        400               26                     6.50          93.50                       41.99                   58.01
+Development     BigGAN Fixed Ensemble        400               12                     3.00          97.00                       44.39                   55.61
+Development     BigGAN       ViT-Tiny        400               21                     5.25          94.75                       41.40                   58.60
+Development      GLIDE   EfficientNet        400               15                     3.75          96.25                       40.00                   60.00
+Development      GLIDE Fixed Ensemble        400               13                     3.25          96.75                       43.41                   56.59
+Development      GLIDE       ViT-Tiny        400               22                     5.50          94.50                       38.87                   61.13
+Development Midjourney   EfficientNet        400              158                    39.50          60.50                       35.47                   64.53
+Development Midjourney Fixed Ensemble        400              128                    32.00          68.00                       36.45                   63.55
+Development Midjourney       ViT-Tiny        400              127                    31.75          68.25                       31.58                   68.42
+Development       SD15   EfficientNet        400              127                    31.75          68.25                       37.68                   62.32
+Development       SD15 Fixed Ensemble        400               51                    12.75          87.25                       37.73                   62.27
+Development       SD15       ViT-Tiny        400               45                    11.25          88.75                       32.66                   67.34
+Development       VQDM   EfficientNet        400              181                    45.25          54.75                       33.62                   66.38
+Development       VQDM Fixed Ensemble        400              118                    29.50          70.50                       36.21                   63.79
+Development       VQDM       ViT-Tiny        400              100                    25.00          75.00                       32.13                   67.87
+Development     Wukong   EfficientNet        400              123                    30.75          69.25                       34.68                   65.32
+Development     Wukong Fixed Ensemble        400               68                    17.00          83.00                       36.01                   63.99
+Development     Wukong       ViT-Tiny        400               64                    16.00          84.00                       35.17                   64.83
+   Official        ADM   EfficientNet        500              268                    53.60          46.40                       31.03                   68.97
+   Official        ADM Fixed Ensemble        500              236                    47.20          52.80                       31.62                   68.38
+   Official        ADM       ViT-Tiny        500              226                    45.20          54.80                       28.08                   71.92
+   Official     BigGAN   EfficientNet        500               69                    13.80          86.20                       39.73                   60.27
+   Official     BigGAN Fixed Ensemble        500               14                     2.80          97.20                       43.36                   56.64
+   Official     BigGAN       ViT-Tiny        500               14                     2.80          97.20                       37.81                   62.19
+   Official      GLIDE   EfficientNet        500               28                     5.60          94.40                       41.20                   58.80
+   Official      GLIDE Fixed Ensemble        500               18                     3.60          96.40                       42.98                   57.02
+   Official      GLIDE       ViT-Tiny        500               27                     5.40          94.60                       37.61                   62.39
+   Official Midjourney   EfficientNet        500              189                    37.80          62.20                       35.28                   64.72
+   Official Midjourney Fixed Ensemble        500              153                    30.60          69.40                       37.36                   62.64
+   Official Midjourney       ViT-Tiny        500              143                    28.60          71.40                       32.39                   67.61
+   Official       SD15   EfficientNet        500              156                    31.20          68.80                       37.74                   62.26
+   Official       SD15 Fixed Ensemble        500               82                    16.40          83.60                       39.65                   60.35
+   Official       SD15       ViT-Tiny        500               69                    13.80          86.20                       33.88                   66.12
+   Official       VQDM   EfficientNet        500              276                    55.20          44.80                       31.53                   68.47
+   Official       VQDM Fixed Ensemble        500              207                    41.40          58.60                       34.22                   65.78
+   Official       VQDM       ViT-Tiny        500              166                    33.20          66.80                       29.41                   70.59
+   Official     Wukong   EfficientNet        500              144                    28.80          71.20                       36.75                   63.25
+   Official     Wukong Fixed Ensemble        500               75                    15.00          85.00                       37.72                   62.28
+   Official     Wukong       ViT-Tiny        500               68                    13.60          86.40                       33.34                   66.66
+
+MOST DIFFICULT AI GENERATORS
+    Dataset  Generator  False Negative Rate (%)
+Development        ADM                38.083333
+Development Midjourney                34.416667
+Development       VQDM                33.250000
+Development     Wukong                21.250000
+Development       SD15                18.583333
+Development     BigGAN                 4.916667
+Development      GLIDE                 4.166667
+   Official        ADM                48.666667
+   Official       VQDM                43.266667
+   Official Midjourney                32.333333
+   Official       SD15                20.466667
+   Official     Wukong                19.133333
+   Official     BigGAN                 6.466667
+   Official      GLIDE                 4.866667
+
+Interpretation:
+A false negative occurs when an AI-generated image is classified as genuine.
+Higher false-negative rates indicate weaker detection of generated images.
+
+These results apply to the tested dataset, not all AI generators.

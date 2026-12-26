@@ -1,0 +1,26 @@
+VERITAS EXPERIMENT 32
+DATASET LEAKAGE & DUPLICATE IMAGE AUDIT
+===========================================================================
+
+Manifest records: 28,000
+Valid image files: 28,000
+Missing image files: 0
+
+Repeated path records: 0
+Unique repeated paths: 0
+
+Unique SHA-256 hashes: 27,999
+Exact duplicate groups: 1
+Images in duplicate groups: 2
+Duplicate groups crossing labels: 0
+Duplicate groups crossing generators: 0
+
+Dataset split CSV candidates:
+dataset\image_detection\manifest.csv
+dataset\image_detection\manifest_full.csv
+dataset\image_detection\splits\train.csv
+dataset\image_detection\splits\validation.csv
+
+===========================================================================
+IMPORTANT: This audit checks exact byte-level duplicates within the available full manifest.
+It does not establish the absence of visually similar images, near-duplicates, prompt-level leakage, or duplicates involving data not represented in this manifest.

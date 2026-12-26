@@ -1,0 +1,19 @@
+VERITAS EXPERIMENT 32
+TRAIN / VALIDATION LEAKAGE VERIFICATION
+======================================================================
+Training records: 22,400
+Validation records: 5,600
+Missing files: 0
+Repeated paths across splits: 0
+Unique hashes: 27,999
+Duplicate groups within same split: 1
+Duplicate groups crossing splits: 0
+
+CROSS-SPLIT DUPLICATE DETAILS
+
+INTERPRETATION
+A cross-split exact duplicate indicates potential data leakage.
+Within-split duplicates do not directly contaminate validation,
+but may affect training sample diversity.
+This audit checks exact byte-level duplicates only.
+It does not establish absence of perceptual or source-level leakage.

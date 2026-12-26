@@ -1,0 +1,30 @@
+VERITAS EXPERIMENT 22
+ROC CURVE AND AUC ANALYSIS
+======================================================================
+
+ROC-AUC measures how effectively a model ranks AI-generated images above real images across thresholds.
+
+Higher AUC indicates better ranking discrimination. It does not establish image authenticity.
+
+RESULTS
+
+    Dataset          Model  ROC_AUC
+Development   EfficientNet 0.830071
+Development       ViT-Tiny 0.835011
+Development Fixed Ensemble 0.861808
+   Official   EfficientNet 0.847053
+   Official       ViT-Tiny 0.845906
+   Official Fixed Ensemble 0.874135
+
+
+IMPORTANT NOTES
+
+1. Development and Official AUC are calculated separately.
+
+2. Official validation is not used for model tuning.
+
+3. ROC-AUC is threshold-independent.
+
+4. Official validation is from the same dataset, not an independent external-world benchmark.
+
+5. AUC does not measure probability calibration.

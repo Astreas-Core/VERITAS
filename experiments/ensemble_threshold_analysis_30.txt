@@ -1,0 +1,52 @@
+VERITAS EXPERIMENT 30
+ENSEMBLE THRESHOLD SENSITIVITY ANALYSIS
+===========================================================================
+
+Ensemble weights: EfficientNet=0.45, ViT-Tiny=0.55
+Threshold search: 0.05 to 0.95
+
+Threshold selection criterion: Maximum Development F1.
+Selected threshold: 0.44
+Development F1: 78.76%
+
+===========================================================================
+OFFICIAL DEFAULT THRESHOLD (0.50)
+Accuracy:          79.56%
+Precision:         80.49%
+Recall:            78.03%
+F1 Score:          79.24%
+Balanced Accuracy: 79.56%
+Specificity:       81.09%
+False Positive Rate: 18.91%
+TN: 2838 | FP: 662 | FN: 769 | TP: 2731
+
+
+===========================================================================
+OFFICIAL SELECTED THRESHOLD (0.44)
+Accuracy:          78.41%
+Precision:         75.74%
+Recall:            83.60%
+F1 Score:          79.48%
+Balanced Accuracy: 78.41%
+Specificity:       73.23%
+False Positive Rate: 26.77%
+TN: 2563 | FP: 937 | FN: 574 | TP: 2926
+
+
+===========================================================================
+OFFICIAL GENERATOR-WISE RESULTS
+ generator  images  accuracy  precision  recall       f1  specificity  false_positive_rate  FP  FN
+       ADM     500  0.610000        1.0   0.610 0.757764     0.000000             0.000000   0 195
+    BigGAN     500  0.988000        1.0   0.988 0.993964     0.000000             0.000000   0   6
+     GLIDE     500  0.980000        1.0   0.980 0.989899     0.000000             0.000000   0  10
+Midjourney     500  0.792000        1.0   0.792 0.883929     0.000000             0.000000   0 104
+      Real    3500  0.732286        0.0   0.000 0.000000     0.732286             0.267714 937   0
+      SD15     500  0.906000        1.0   0.906 0.950682     0.000000             0.000000   0  47
+      VQDM     500  0.676000        1.0   0.676 0.806683     0.000000             0.000000   0 162
+    Wukong     500  0.900000        1.0   0.900 0.947368     0.000000             0.000000   0  50
+
+===========================================================================
+INTERPRETATION
+The threshold was selected using Development data only. Official validation was evaluated using the locked threshold.
+Changing the threshold changes the precision-recall trade-off. A higher F1 score does not necessarily mean better performance for every application.
+This experiment evaluates a classification decision threshold. It does not establish probability calibration or authenticity.

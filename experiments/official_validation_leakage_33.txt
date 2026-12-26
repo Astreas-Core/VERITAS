@@ -1,0 +1,24 @@
+VERITAS EXPERIMENT 33
+OFFICIAL VALIDATION LEAKAGE AUDIT
+===========================================================================
+
+Training images: 22,400
+Development images: 5,600
+Official images processed: 7,000
+Maximum Hamming distance: 4
+
+Potential matches: 2
+Matches against Training: 2
+Matches against Development: 0
+
+MATCHES BY HAMMING DISTANCE
+Distance 0: 2
+Distance 1: 0
+Distance 2: 0
+Distance 3: 0
+Distance 4: 0
+
+LIMITATIONS
+Perceptual matches are candidates for inspection, not proof.
+This audit does not establish prompt-level or source-level independence.
+It does not compare duplicates within the Official dataset itself.

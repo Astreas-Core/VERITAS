@@ -1,0 +1,62 @@
+VERITAS — EXPERIMENT 08
+EfficientNet-B0 + ViT-Tiny Soft-Voting Ensemble
+
+OBJECTIVE
+Evaluate whether combining EfficientNet-B0 and ViT-Tiny improves AI-generated image detection compared with individual models.
+
+ENSEMBLE CONFIGURATION
+
+Model 1: EfficientNet-B0 Fine-Tuned
+Model 2: ViT-Tiny Fine-Tuned
+Combination Method: Soft Voting
+EfficientNet Weight: 0.50
+ViT Weight: 0.50
+Validation Images: 5,600
+Device: NVIDIA RTX 3050 6GB Laptop GPU
+
+RESULTS
+
+Accuracy: 77.86%
+Precision: 76.28%
+Recall: 80.86%
+F1 Score: 78.50%
+
+CONFUSION MATRIX
+
+                 Predicted REAL    Predicted AI
+
+Actual REAL          2096              704
+Actual AI             536             2264
+
+FALSE POSITIVES: 704
+FALSE NEGATIVES: 536
+CORRECT PREDICTIONS: 4360
+
+INDIVIDUAL MODEL COMPARISON
+
+Metric       EfficientNet    ViT-Tiny    Ensemble
+Accuracy     74.62%          74.86%      77.86%
+Precision    76.39%          71.93%      76.28%
+Recall       71.29%          81.54%      80.86%
+F1 Score     73.75%          76.43%      78.50%
+
+OBSERVATIONS
+
+1. The ensemble achieved higher accuracy than either individual model.
+2. F1 score increased to 78.50%.
+3. Recall remained high at 80.86%.
+4. The ensemble produced 704 false positives and 536 false negatives.
+5. Soft voting provided a better overall balance on the development validation dataset.
+
+CONCLUSION
+
+Combining EfficientNet-B0 and ViT-Tiny through equal-weight soft voting improved classification performance compared with the individual fine-tuned models.
+
+This supports further investigation of adaptive ensemble weighting and Genetic Algorithm optimization.
+
+LIMITATIONS
+
+The results are based on the development validation split. Generator-wise ensemble performance, calibration, and generalization to the untouched official validation dataset remain to be investigated.
+
+RESULT FILE
+experiments/ensemble_results_08.csv

@@ -1,0 +1,47 @@
+
+VERITAS - EXPERIMENT 10
+GENETIC ALGORITHM ENSEMBLE OPTIMIZATION
+========================================
+
+Dataset records: 5600
+
+OPTIMIZED PARAMETERS
+--------------------
+EfficientNet weight: 0.5074
+ViT weight:          0.4926
+AI threshold:        0.5072
+
+PERFORMANCE
+-----------
+Accuracy:            78.30%
+Precision:           77.15%
+Recall:              80.43%
+F1 Score:            78.76%
+Balanced Accuracy:   78.30%
+
+CONFUSION MATRIX
+----------------
+True Negatives:  2133
+False Positives: 667
+False Negatives: 548
+True Positives:  2252
+
+FITNESS SCORE
+-------------
+0.785293
+
+GA CONFIGURATION
+----------------
+Population: 30
+Generations: 20
+Crossover probability: 0.7
+Mutation probability: 0.2
+Random seed: 7
+
+Fitness = 0.5 * F1 + 0.5 * Balanced Accuracy
+
+NOTE
+----
+Parameters were optimized on the development validation set.
+These results are not final independent test performance.
+The official validation split remains reserved for final evaluation.

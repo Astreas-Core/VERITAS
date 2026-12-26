@@ -1,0 +1,32 @@
+VERITAS EXPERIMENT 23
+PRECISION-RECALL ANALYSIS
+======================================================================
+
+Average Precision summarizes the precision-recall curve and evaluates positive-class retrieval.
+
+The positive class is AI-generated images (label 1).
+
+RESULTS
+
+    Dataset          Model  Average_Precision
+Development   EfficientNet           0.818815
+Development       ViT-Tiny           0.830332
+Development Fixed Ensemble           0.858029
+   Official   EfficientNet           0.844586
+   Official       ViT-Tiny           0.847529
+   Official Fixed Ensemble           0.874341
+
+
+IMPORTANT NOTES
+
+1. Development and Official results are calculated separately.
+
+2. Official validation is not used for model tuning.
+
+3. Higher Average Precision indicates better precision-recall performance.
+
+4. The 50% random baseline applies because both evaluation datasets have balanced classes.
+
+5. Average Precision is not the same as ROC-AUC.
+
+6. Official validation is not an independent external-world benchmark.

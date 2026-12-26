@@ -1,0 +1,84 @@
+VERITAS — EXPERIMENT 15
+OFFICIAL CALIBRATION VERIFICATION
+
+OBJECTIVE
+
+To independently evaluate whether temperature scaling parameters learned during Experiment 14 generalize to the untouched official validation dataset.
+
+DATASET
+
+Official validation dataset: 7,000 images
+Real images: 3,500
+AI-generated images: 3,500
+
+Previously optimized temperatures:
+
+EfficientNet: 0.8077
+ViT-Tiny: 1.0991
+
+OFFICIAL RESULTS
+
+EfficientNet Original:
+Accuracy: 75.6429%
+ECE: 0.0326
+Brier Score: 0.1657
+
+EfficientNet Calibrated:
+Accuracy: 75.6429%
+ECE: 0.1248
+Brier Score: 0.1842
+
+ViT-Tiny Original:
+Accuracy: 77.0143%
+ECE: 0.0123
+Brier Score: 0.1604
+
+ViT-Tiny Calibrated:
+Accuracy: 77.0143%
+ECE: 0.1529
+Brier Score: 0.1885
+
+Fixed Ensemble Original:
+Accuracy: 79.6143%
+ECE: 0.0734
+Brier Score: 0.1500
+
+Fixed Ensemble Calibrated:
+Accuracy: 79.5571%
+ECE: 0.1831
+Brier Score: 0.1830
+
+GA Ensemble Original:
+Accuracy: 79.5857%
+ECE: 0.0728
+Brier Score: 0.1500
+
+GA Ensemble Calibrated:
+Accuracy: 79.5571%
+ECE: 0.1832
+Brier Score: 0.1831
+
+OBSERVATIONS
+
+1. Temperature scaling increased ECE for all four configurations on official validation.
+2. Brier Scores also increased for all four configurations.
+3. Classification accuracy remained almost unchanged.
+4. Development-validation calibration improvements did not generalize to official validation.
+5. The original models achieved better official calibration than their temperature-scaled versions.
+
+CONCLUSION
+
+Temperature scaling demonstrated substantial improvements on the development validation dataset but failed to generalize to the independent official validation dataset.
+
+This indicates that calibration parameters learned from one validation distribution may not remain reliable under distribution differences.
+
+The learned temperature parameters should therefore not be adopted as deployment defaults.
+
+This experiment highlights the importance of independent calibration evaluation and distribution-aware reliability testing.
+
+OUTPUT FILE
+
+experiments/official_calibration_15.csv
+experiments/official_calibration_analysis_15.txt
+
+STATUS: COMPLETED

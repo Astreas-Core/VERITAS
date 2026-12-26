@@ -1,0 +1,13 @@
+VERITAS v4 3-MODEL ENSEMBLE EVALUATION (WITH FLUX & FACE PORTRAITS)
+========================================================================
+Optimal Weights: w_eff=0.1750, w_vit=0.1750, w_clip=0.6500, threshold=0.3600
+
+Validation v4      (7688 imgs): Acc=94.90% | Prec=95.37% | Rec=93.10% | F1=94.22% | AUC=0.9828
+Modern Holdout     (1400 imgs): Acc=99.36% | F1=98.66% | AUC=0.9993
+Portrait Holdout   (550 imgs): Acc=93.82% | Prec=98.90% | Rec=89.67% | F1=94.06% | AUC=0.9865
+Screenshot Holdout (146 imgs): REAL=144/146 | False-Positive AI=2 (1.37% FPR)
+
+PORTRAIT HOLDOUT BREAKDOWN:
+  Flux_Portrait    ( 150 imgs): 100.00%
+  Real_Face        ( 250 imgs): 98.80%
+  StyleGAN_Face    ( 150 imgs): 79.33%

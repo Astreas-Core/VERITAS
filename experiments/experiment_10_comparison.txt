@@ -1,0 +1,47 @@
+VERITAS — EXPERIMENT 10
+GENETIC ALGORITHM-BASED ENSEMBLE OPTIMIZATION
+
+OBJECTIVE
+Optimize EfficientNet and ViT ensemble weights and the AI classification threshold using a Genetic Algorithm.
+
+FIXED ENSEMBLE
+EfficientNet weight: 0.50
+ViT weight: 0.50
+Threshold: 0.50
+Accuracy: 77.86%
+Precision: 76.28%
+Recall: 80.86%
+F1 Score: 78.50%
+
+GA-OPTIMIZED ENSEMBLE
+EfficientNet weight: 0.5036
+ViT weight: 0.4964
+Threshold: 0.5051
+Accuracy: 78.29%
+Precision: 77.01%
+Recall: 80.64%
+F1 Score: 78.79%
+Balanced Accuracy: 78.29%
+
+IMPROVEMENT
+Accuracy: +0.43 percentage points
+Precision: +0.73 percentage points
+Recall: -0.22 percentage points
+F1 Score: +0.29 percentage points
+
+GA CONFIGURATION
+Population: 30
+Generations: 20
+Crossover probability: 0.7
+Mutation probability: 0.2
+Random seed: 42
+
+CONCLUSION
+The Genetic Algorithm identified a near-equal weighting configuration and a slightly adjusted classification threshold.
+
+The optimized ensemble achieved modest improvements in accuracy, precision, F1 score, and balanced accuracy compared with the fixed ensemble.
+
+The results demonstrate the feasibility of applying Nature Inspired Algorithms to adaptive ensemble optimization.
+
+LIMITATIONS
+Optimization was performed on the development validation dataset, which was also used in earlier experiments. Independent evaluation on the reserved official validation dataset is necessary before drawing conclusions about generalization.

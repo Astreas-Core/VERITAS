@@ -1,0 +1,48 @@
+VERITAS EXPERIMENT 29
+ENSEMBLE WEIGHT STABILITY ANALYSIS
+===========================================================================
+
+CONFIGURATION
+---------------------------------------------------------------------------
+Bootstrap iterations: 1000
+Threshold: 0.5
+Weight combinations: 21
+Sampling: Generator-stratified
+
+WEIGHT DISTRIBUTION
+---------------------------------------------------------------------------
+Mean EfficientNet weight: 0.4544
+Median EfficientNet weight: 0.4500
+Standard deviation: 0.0520
+25th percentile: 0.4500
+75th percentile: 0.5000
+Interquartile range: 0.0500
+
+SELECTION FREQUENCY
+---------------------------------------------------------------------------
+Equal weight (0.50): 262
+Previously selected weight (0.45): 516
+
+COMPLETE WEIGHT FREQUENCY TABLE
+---------------------------------------------------------------------------
+ EfficientNet Weight  Frequency  Percentage
+                0.30          1         0.1
+                0.35         98         9.8
+                0.40         86         8.6
+                0.45        516        51.6
+                0.50        262        26.2
+                0.55          4         0.4
+                0.60         29         2.9
+                0.65          4         0.4
+
+INTERPRETATION
+---------------------------------------------------------------------------
+Selected ensemble weights show moderate variability.
+
+IMPORTANT LIMITATIONS:
+This analysis measures weight-selection stability within
+the Development dataset and its generator composition.
+It does not establish generalization to unseen generators.
+The selected weights optimize F1 at a fixed threshold of 0.50.
+
+EXPERIMENT 29 COMPLETED!

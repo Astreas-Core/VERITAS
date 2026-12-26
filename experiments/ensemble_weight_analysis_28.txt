@@ -1,0 +1,40 @@
+VERITAS EXPERIMENT 28
+ENSEMBLE WEIGHT SENSITIVITY ANALYSIS
+===========================================================================
+
+CONFIGURATION
+---------------------------------------------------------------------------
+Threshold: 0.5
+Weight combinations: 21
+
+BEST DEVELOPMENT WEIGHT
+---------------------------------------------------------------------------
+EfficientNet: 0.45
+ViT-Tiny: 0.55
+Development F1: 0.7857
+
+LOCKED OFFICIAL PERFORMANCE
+---------------------------------------------------------------------------
+Accuracy: 0.7956
+Precision: 0.8049
+Recall: 0.7803
+F1: 0.7924
+Balanced Accuracy: 0.7956
+ROC-AUC: 0.8731
+Average Precision: 0.8738
+
+EQUAL-WEIGHT COMPARISON
+---------------------------------------------------------------------------
+Development F1: 0.7850
+Official F1: 0.7919
+
+WEIGHT SENSITIVITY INTERPRETATION
+---------------------------------------------------------------------------
+Development-selected weights improved Official F1 relative to equal weights.
+
+IMPORTANT:
+Official validation was not used to select the weights.
+The selected weights were determined using Development only.
+Threshold remained fixed at 0.50.
+
+EXPERIMENT 28 COMPLETED!

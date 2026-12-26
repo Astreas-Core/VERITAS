@@ -1,0 +1,32 @@
+VERITAS EXPERIMENT 21
+THRESHOLD OPTIMIZATION ANALYSIS
+=================================================================
+
+Selection method:
+Thresholds selected using Development data only.
+Objective: Maximize F1 while maintaining FPR <= 10%.
+
+Official validation was not used for threshold selection.
+
+SELECTED THRESHOLDS
+{'EfficientNet': 0.63, 'ViT-Tiny': 0.78, 'Fixed Ensemble': 0.65}
+
+RESULTS
+    Dataset          Model  Threshold  Accuracy (%)  Precision (%)  Recall (%)  F1 (%)  FPR (%)   TP   TN  FP   FN
+Development   EfficientNet       0.63         70.50          83.96       50.68   63.21     9.68 1419 2529 271 1381
+Development       ViT-Tiny       0.78         71.20          84.97       51.50   64.13     9.11 1442 2545 255 1358
+Development Fixed Ensemble       0.65         74.55          85.64       59.00   69.87     9.89 1652 2523 277 1148
+   Official   EfficientNet       0.63         70.69          87.91       47.97   62.07     6.60 1679 3269 231 1821
+   Official       ViT-Tiny       0.78         70.90          88.52       48.03   62.27     6.23 1681 3282 218 1819
+   Official Fixed Ensemble       0.65         74.53          89.00       55.97   68.72     6.91 1959 3258 242 1541
+
+Interpretation:
+A higher threshold generally reduces false positives but can increase
+false negatives. A lower threshold generally increases AI recall but
+may also increase false positives.
+
+Official results measure how well the development-selected thresholds
+transfer to held-out validation data.
+
+These thresholds are experimental and are not automatically suitable
+for deployment.

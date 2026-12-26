@@ -1,0 +1,43 @@
+VERITAS EXPERIMENT 02
+=====================
+
+Architecture: EfficientNet-B0
+Technique: Partial Fine-tuning
+Epochs: 2
+Batch Size: 16
+GPU: RTX 3050 6GB
+
+EPOCH 1
+-------
+Training Loss: 0.5994
+Validation Loss: 0.5538
+Accuracy: 73.16%
+Precision: 72.83%
+Recall: 73.89%
+F1 Score: 73.36%
+
+EPOCH 2
+-------
+Training Loss: 0.5222
+Validation Loss: 0.5135
+Accuracy: 74.62%
+Precision: 76.39%
+Recall: 71.29%
+F1 Score: 73.75%
+
+BASELINE COMPARISON
+-------------------
+Baseline Accuracy: 68.02%
+New Accuracy: 74.62%
+
+Baseline F1: 71.35%
+New F1: 73.75%
+
+OBSERVATION:
+Partial fine-tuning improved accuracy, precision,
+F1 score and validation loss.
+
+However, recall decreased.
+
+Further evaluation is required to understand
+the precision-recall trade-off.

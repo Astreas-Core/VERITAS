@@ -1,0 +1,34 @@
+VERITAS EXPERIMENT 25
+PAIRED BOOTSTRAP MODEL COMPARISON
+===========================================================================
+
+Bootstrap iterations: 2000
+
+Positive differences favor Model A.
+
+RESULTS
+
+    Dataset        Model_A      Model_B            Metric  Mean_Difference  CI_Lower_95  CI_Upper_95  Bootstrap_P_Value
+Development Fixed Ensemble EfficientNet           ROC-AUC         0.031821     0.026083     0.037880                0.0
+Development Fixed Ensemble EfficientNet Average Precision         0.039241     0.031941     0.046833                0.0
+Development Fixed Ensemble     ViT-Tiny           ROC-AUC         0.026765     0.022157     0.031261                0.0
+Development Fixed Ensemble     ViT-Tiny Average Precision         0.027699     0.020192     0.034991                0.0
+   Official Fixed Ensemble EfficientNet           ROC-AUC         0.027048     0.021886     0.032186                0.0
+   Official Fixed Ensemble EfficientNet Average Precision         0.029762     0.023889     0.035376                0.0
+   Official Fixed Ensemble     ViT-Tiny           ROC-AUC         0.028269     0.024290     0.032542                0.0
+   Official Fixed Ensemble     ViT-Tiny Average Precision         0.026916     0.020928     0.032697                0.0
+
+
+METHODOLOGICAL LIMITATIONS
+
+1. Models are compared using paired image-level resampling.
+
+2. Confidence intervals use the percentile bootstrap method.
+
+3. Bootstrap p-values are approximate and should be treated as exploratory.
+
+4. Multiple comparisons are not adjusted.
+
+5. Image-level resampling does not account for possible dependence among images from the same source.
+
+6. Official validation results do not establish generalization to external datasets.

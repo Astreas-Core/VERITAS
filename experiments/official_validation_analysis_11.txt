@@ -1,0 +1,134 @@
+VERITAS — EXPERIMENT 11
+OFFICIAL INDEPENDENT VALIDATION ANALYSIS
+
+=======================================================
+1. OBJECTIVE
+=======================================================
+
+The objective of Experiment 11 was to independently evaluate the trained EfficientNet-B0 model, ViT-Tiny model, fixed ensemble, and Genetic Algorithm-optimized ensemble.
+
+The official Tiny-GenImage validation split was used to evaluate generalization beyond the development validation dataset.
+
+Total images evaluated: 7,000
+Real images: 3,500
+AI-generated images: 3,500
+
+=======================================================
+2. MODEL COMPARISON
+=======================================================
+
+Model          Accuracy   Precision   Recall   F1 Score
+-------------------------------------------------------
+EfficientNet    75.64%     80.48%     67.71%    73.55%
+ViT-Tiny        77.00%     75.65%     79.63%    77.59%
+Fixed Ensemble  79.60%     80.85%     77.57%    79.18%
+GA Ensemble     79.50%     81.92%     75.71%    78.69%
+
+The fixed ensemble achieved the highest overall accuracy and F1 score.
+
+The GA ensemble achieved the highest precision.
+
+=======================================================
+3. GA ENSEMBLE CONFIGURATION
+=======================================================
+
+EfficientNet Weight: 0.4928
+ViT Weight:          0.5072
+Classification Threshold: 0.5161
+
+The parameters were obtained by averaging the results of three
+independent Genetic Algorithm runs on the development validation
+dataset.
+
+=======================================================
+4. CONFUSION MATRIX RESULTS
+=======================================================
+
+GA Ensemble:
+
+True Negatives:  2915
+False Positives:  585
+False Negatives:  850
+True Positives:  2650
+
+The GA ensemble produced fewer false positives than the fixed
+ensemble, but more false negatives.
+
+=======================================================
+5. GENERATOR-WISE PERFORMANCE
+=======================================================
+
+Generator    Images    Accuracy
+--------------------------------
+Real          3500      83.29%
+ADM            500      50.60%
+BigGAN         500      97.00%
+GLIDE          500      95.40%
+Midjourney     500      66.80%
+SD15           500      82.00%
+VQDM           500      55.80%
+Wukong         500      82.40%
+
+Performance varied considerably across generation methods.
+
+ADM and VQDM were particularly challenging for the current detector.
+
+=======================================================
+6. COMPARISON: FIXED VS GA ENSEMBLE
+=======================================================
+
+The GA ensemble achieved:
+
+- 1.07 percentage points higher precision.
+- 58 fewer false positives.
+- 65 additional false negatives.
+
+However:
+
+- Accuracy decreased by 0.10 percentage points.
+- Recall decreased by 1.86 percentage points.
+- F1 score decreased by 0.49 percentage points.
+
+Therefore, the GA configuration did not improve overall
+independent validation performance compared with the fixed
+ensemble.
+
+=======================================================
+7. RESEARCH INTERPRETATION
+=======================================================
+
+The experiment demonstrates that Genetic Algorithm optimization
+can adjust ensemble weights and classification thresholds to
+change the precision-recall trade-off.
+
+However, improvements observed during development validation
+did not translate into an overall improvement on the independent
+official validation split.
+
+This highlights the importance of independent evaluation and
+avoiding conclusions based solely on optimization results.
+
+The GA ensemble may be preferable in applications where reducing
+false positives is particularly important, whereas the fixed
+ensemble achieved better overall accuracy and F1 score in this
+experiment.
+
+=======================================================
+8. CONCLUSION
+=======================================================
+
+Experiment 11 successfully evaluated four model configurations
+on 7,000 independent official validation images.
+
+The fixed EfficientNet-ViT ensemble achieved the best overall
+accuracy of 79.60% and F1 score of 79.18%.
+
+The GA ensemble achieved 81.92% precision but did not outperform
+the fixed ensemble on overall accuracy or F1 score.
+
+Further research should investigate robustness against image
+compression, resizing, and previously unseen generation methods.
+
+=======================================================
+STATUS: COMPLETED
+=======================================================

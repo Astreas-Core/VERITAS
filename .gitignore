@@ -10,3 +10,19 @@ __pycache__/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
+
+# Datasets and uploaded media (large binary files)
+dataset/
+
+# Model checkpoints (large binary weights)
+models/checkpoints/
+*.pth
+*.pt
+*.safetensors
+
+# Large generated experiment CSVs/plots and terminal logs
+experiments/*.csv
+experiments/*.png
+experiments/*/*.csv
+experiments/*/*.png
+reports/

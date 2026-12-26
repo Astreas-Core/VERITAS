@@ -1,0 +1,27 @@
+VERITAS v3 3-MODEL ENSEMBLE EVALUATION
+======================================================================
+Optimal Weights: w_eff=0.1400, w_vit=0.0600, w_clip=0.8000, threshold=0.3800
+
+VALIDATION v3 (7,138 images):
+  EfficientNet-B0: Acc=88.89% | F1=86.90% | AUC=0.9436
+  ViT-Tiny:        Acc=88.40% | F1=86.14% | AUC=0.9358
+  CLIP ViT-B/16:   Acc=95.01% | F1=94.17% | AUC=0.9864
+  3-Model Ensembl: Acc=95.22% | Prec=96.41% | Rec=92.56% | F1=94.45% | AUC=0.9846
+
+UNSEEN HOLDOUT SETS:
+  Tiny-GenImage Val (5600 imgs): Acc=93.96% | F1=93.82% | AUC=0.9783
+  Modern Holdout    (1400 imgs): Acc=99.93% | Prec=99.70% | Rec=100.00% | F1=99.85% | AUC=0.9995
+  Screenshot Holdout(146 imgs): REAL=143/146 | False-Positive AI=3 (2.05% FPR)
+
+GENERATOR-WISE ACCURACY (Validation v3):
+  ADM              ( 400 imgs): 59.00%
+  BigGAN           ( 400 imgs): 100.00%
+  GLIDE            ( 400 imgs): 99.25%
+  Midjourney       ( 400 imgs): 97.00%
+  Modern_AI        ( 333 imgs): 100.00%
+  Modern_Real      (1067 imgs): 99.81%
+  Real             (2800 imgs): 96.25%
+  Real_Screenshot  ( 138 imgs): 99.28%
+  SD15             ( 400 imgs): 99.50%
+  VQDM             ( 400 imgs): 87.50%
+  Wukong           ( 400 imgs): 99.50%

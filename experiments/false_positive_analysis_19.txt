@@ -1,0 +1,27 @@
+VERITAS EXPERIMENT 19
+FALSE POSITIVE ANALYSIS
+=================================================================
+
+Objective:
+Analyze genuine images incorrectly classified as AI-generated.
+
+Metrics:
+False positive rate, specificity and false-positive confidence.
+
+    Dataset          Model  Real Images  False Positives  False Positive Rate (%)  Specificity (%)  Mean FP AI Probability (%)  Mean FP Confidence (%)
+Development   EfficientNet         2800              617                    22.04            77.96                       63.53                   63.53
+Development Fixed Ensemble         2800              704                    25.14            74.86                       63.43                   63.43
+Development       ViT-Tiny         2800              891                    31.82            68.18                       69.47                   69.47
+   Official   EfficientNet         3500              575                    16.43            83.57                       62.49                   62.49
+   Official Fixed Ensemble         3500              642                    18.34            81.66                       62.79                   62.79
+   Official       ViT-Tiny         3500              896                    25.60            74.40                       68.59                   68.59
+
+Interpretation:
+A false positive occurs when a genuine image is classified as AI-generated.
+Higher false-positive rates indicate weaker protection against incorrectly
+flagging genuine images.
+
+Mean FP AI probability measures the average AI-class score among false positives.
+It is a model score and should not automatically be interpreted as a calibrated probability.
+
+These results apply to the tested dataset, not all genuine images.
