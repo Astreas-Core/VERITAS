@@ -2,6 +2,7 @@ import base64
 import hashlib
 import ipaddress
 import os
+import shutil
 import socket
 import sys
 import tempfile
@@ -333,6 +334,59 @@ def analyze_video():
                 os.remove(tmp_path)
             except OSError:
                 pass
+
+
+@app.route("/api/analyze-reel", methods=["POST"])
+def analyze_reel():
+    data = request.get_json(silent=True) or {}
+    raw_url = (data.get("url") or "").strip()
+
+    ok, err_msg = _is_safe_public_url(raw_url)
+    if not ok:
+        return jsonify({"success": False, "error": err_msg}), 400
+
+    tmp_dir = tempfile.mkdtemp(prefix="veritas_reel_")
+    try:
+        import yt_dlp
+
+        ydl_opts = {
+            "outtmpl": os.path.join(tmp_dir, "reel.%(ext)s"),
+            "format": "best[ext=mp4][filesize<50M]/best[ext=mp4]/best",
+            "max_filesize": MAX_VIDEO_BYTES,
+            "quiet": True,
+            "no_warnings": True,
+            "noplaylist": True,
+            "socket_timeout": 15,
+        }
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(raw_url, download=True)
+            downloaded = Path(ydl.prepare_filename(info))
+            if not downloaded.exists():
+                candidates = list(Path(tmp_dir).glob("reel.*"))
+                if not candidates:
+                    return jsonify({
+                        "success": False,
+                        "error": "Could not download video from this URL.",
+                    }), 400
+                downloaded = candidates[0]
+
+        result = get_video_service().analyze_video(downloaded, num_frames=12)
+        reel_meta = {
+            "title": (info.get("title") or "Social Media Reel")[:120],
+            "uploader": info.get("uploader") or info.get("channel") or "Unknown",
+            "platform": info.get("extractor_key") or "Social",
+        }
+        return jsonify({"success": True, "reel_meta": reel_meta, **result})
+    except ValueError as err:
+        return jsonify({"success": False, "error": str(err)}), 400
+    except Exception as exc:
+        app.logger.warning("Reel download/analysis failed: %s", exc)
+        return jsonify({
+            "success": False,
+            "error": "Could not fetch reel (it may be private, login-gated, or unsupported).",
+        }), 400
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 @app.errorhandler(413)
