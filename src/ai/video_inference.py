@@ -21,8 +21,13 @@ class VeritasVideoInference:
 
     def __init__(self, image_service: VeritasInference):
         self.svc = image_service
-        cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-        self.face_cascade = cv2.CascadeClassifier(cascade_path)
+        cascade_cls = getattr(cv2, "CascadeClassifier", None)
+        data_mod = getattr(cv2, "data", None)
+        if cascade_cls is not None and data_mod is not None:
+            cascade_path = data_mod.haarcascades + "haarcascade_frontalface_default.xml"
+            self.face_cascade = cascade_cls(cascade_path)
+        else:
+            self.face_cascade = None
 
     def _score_batch(self, pil_images: list[Image.Image]) -> tuple[np.ndarray, np.ndarray]:
         tensors = torch.stack([IMAGE_TRANSFORM(img) for img in pil_images], dim=0).to(DEVICE)
@@ -41,26 +46,28 @@ class VeritasVideoInference:
         )
 
     def _extract_primary_face(self, frame_rgb: np.ndarray) -> Image.Image | None:
-        """Detect the largest face in the frame and return a padded PIL crop."""
-        if self.face_cascade.empty():
-            return None
-        gray = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2GRAY)
-        faces = self.face_cascade.detectMultiScale(
-            gray, scaleFactor=1.15, minNeighbors=5, minSize=(48, 48)
-        )
-        if len(faces) == 0:
-            return None
-        x, y, w, h = max(faces, key=lambda b: b[2] * b[3])
+        """Detect the largest face (or fallback to upper-center portrait crop)."""
         fh, fw = frame_rgb.shape[:2]
-        pad_w, pad_h = int(w * 0.35), int(h * 0.35)
-        x1 = max(0, x - pad_w)
-        y1 = max(0, y - pad_h)
-        x2 = min(fw, x + w + pad_w)
-        y2 = min(fh, y + h + pad_h)
+        if self.face_cascade is not None and not self.face_cascade.empty():
+            gray = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2GRAY)
+            faces = self.face_cascade.detectMultiScale(
+                gray, scaleFactor=1.15, minNeighbors=5, minSize=(48, 48)
+            )
+            if len(faces) > 0:
+                x, y, w, h = max(faces, key=lambda b: b[2] * b[3])
+                pad_w, pad_h = int(w * 0.35), int(h * 0.35)
+                crop = frame_rgb[
+                    max(0, y - pad_h):min(fh, y + h + pad_h),
+                    max(0, x - pad_w):min(fw, x + w + pad_w),
+                ]
+                if crop.size > 0:
+                    return Image.fromarray(crop)
+
+        # Fallback: upper-center portrait crop (zooms into subject in vertical reels)
+        y1, y2 = int(fh * 0.12), int(fh * 0.65)
+        x1, x2 = int(fw * 0.18), int(fw * 0.82)
         crop = frame_rgb[y1:y2, x1:x2]
-        if crop.size == 0:
-            return None
-        return Image.fromarray(crop)
+        return Image.fromarray(crop) if crop.size > 0 else None
 
     def analyze_video(self, video_path: str | Path, num_frames: int = 12) -> dict:
         cap = cv2.VideoCapture(str(video_path))
