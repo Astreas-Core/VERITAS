@@ -12,6 +12,7 @@ from src.ai.inference import (
     EFF_WEIGHT,
     ENSEMBLE_THRESHOLD,
     IMAGE_TRANSFORM,
+    MODERN_AI_WEIGHT,
     VIT_WEIGHT,
     VeritasInference,
 )
@@ -67,16 +68,26 @@ class VeritasVideoInference:
 
     def _score_batch(self, pil_images: list[Image.Image]) -> tuple[np.ndarray, np.ndarray]:
         tensors = torch.stack([IMAGE_TRANSFORM(img) for img in pil_images], dim=0).to(DEVICE)
+        modern_inputs = self.svc.modern_ai_proc(images=pil_images, return_tensors="pt").to(DEVICE)
         with torch.inference_mode():
             eff_prob = F.softmax(self.svc.efficientnet(tensors), dim=1)[:, 1]
             vit_prob = F.softmax(self.svc.vit(tensors), dim=1)[:, 1]
             clip_prob = F.softmax(self.svc.clip(tensors), dim=1)[:, 1]
-            base_sum = EFF_WEIGHT + VIT_WEIGHT + CLIP_WEIGHT
+            modern_prob = F.softmax(self.svc.modern_ai(**modern_inputs).logits, dim=-1)[
+                :, self.svc.modern_ai_idx
+            ]
             ens_prob = (
                 EFF_WEIGHT * eff_prob
                 + VIT_WEIGHT * vit_prob
                 + CLIP_WEIGHT * clip_prob
-            ) / base_sum
+                + MODERN_AI_WEIGHT * modern_prob
+            )
+            # If Modern AI ViT is >88% on a full frame (like AI-generated reels), don't let older 3 models dilute it below cutoff
+            ens_prob = torch.where(
+                modern_prob >= 0.88,
+                torch.maximum(ens_prob, modern_prob * 0.82),
+                ens_prob,
+            )
         return (
             ens_prob.detach().cpu().numpy() * 100.0,
             clip_prob.detach().cpu().numpy() * 100.0,
@@ -222,7 +233,7 @@ class VeritasVideoInference:
         is_ai = (
             (robust_ai >= 48.0)
             or (weighted_mean_ai >= 38.0 and peak_ai >= 84.0 and ai_ratio >= 0.55)
-            or (peak_ai >= 85.0 and consistency_score <= 10.0 and flicker >= 18.0)
+            or (peak_ai >= 70.0 and consistency_score <= 10.0 and flicker >= 18.0)
         )
 
         return {
