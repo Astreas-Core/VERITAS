@@ -81,8 +81,8 @@ class VeritasVideoInference:
             clip_prob.detach().cpu().numpy() * 100.0,
         )
 
-    def _extract_primary_face(self, frame_rgb: np.ndarray) -> Image.Image | None:
-        """Detect the largest face via YuNet (or Haar / upper-center crop fallback)."""
+    def _extract_primary_face(self, frame_rgb: np.ndarray) -> tuple[Image.Image | None, bool]:
+        """Detect largest face via YuNet. Returns (crop_pil, is_verified_closeup_face)."""
         fh, fw = frame_rgb.shape[:2]
         if self.yunet is not None:
             frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
@@ -90,14 +90,15 @@ class VeritasVideoInference:
             _, faces = self.yunet.detect(frame_bgr)
             if faces is not None and len(faces) > 0:
                 best = max(faces, key=lambda b: b[2] * b[3])
-                x, y, w, h = int(best[0]), int(best[1]), int(best[2]), int(best[3])
+                x, y, w, h, conf = int(best[0]), int(best[1]), int(best[2]), int(best[3]), float(best[14])
                 pad_w, pad_h = int(w * 0.30), int(h * 0.30)
                 crop = frame_rgb[
                     max(0, y - pad_h):min(fh, y + h + pad_h),
                     max(0, x - pad_w):min(fw, x + w + pad_w),
                 ]
                 if crop.size > 0:
-                    return Image.fromarray(crop)
+                    is_verified = (conf >= 0.78) and (w >= 96) and (h >= 96)
+                    return Image.fromarray(crop), is_verified
 
         if self.face_cascade is not None and not self.face_cascade.empty():
             gray = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2GRAY)
@@ -112,13 +113,10 @@ class VeritasVideoInference:
                     max(0, x - pad_w):min(fw, x + w + pad_w),
                 ]
                 if crop.size > 0:
-                    return Image.fromarray(crop)
+                    return Image.fromarray(crop), (w >= 96 and h >= 96)
 
-        # Fallback: upper-center portrait crop (zooms into subject in vertical reels)
-        y1, y2 = int(fh * 0.12), int(fh * 0.65)
-        x1, x2 = int(fw * 0.18), int(fw * 0.82)
-        crop = frame_rgb[y1:y2, x1:x2]
-        return Image.fromarray(crop) if crop.size > 0 else None
+        # No face detected — do not blend blind background crops
+        return None, False
 
     def analyze_video(self, video_path: str | Path, num_frames: int = 12) -> dict:
         cap = cv2.VideoCapture(str(video_path))
@@ -139,6 +137,8 @@ class VeritasVideoInference:
             frames_pil = []
             face_crops = []
             face_indices = []
+            closeup_face_crops = []
+            closeup_face_indices = []
             timestamps = []
 
             for idx in indices:
@@ -149,10 +149,13 @@ class VeritasVideoInference:
                 frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
                 pos = len(frames_pil)
                 frames_pil.append(Image.fromarray(frame_rgb))
-                face_img = self._extract_primary_face(frame_rgb)
+                face_img, is_closeup = self._extract_primary_face(frame_rgb)
                 if face_img is not None:
                     face_crops.append(face_img)
                     face_indices.append(pos)
+                    if is_closeup:
+                        closeup_face_crops.append(face_img)
+                        closeup_face_indices.append(pos)
                 ts = round(float(idx) / fps, 2) if fps > 0 else float(idx)
                 timestamps.append(ts)
         finally:
@@ -172,10 +175,10 @@ class VeritasVideoInference:
                 frame_probs[pos] = max(frame_probs[pos], blended_ens)
                 clip_probs[pos] = max(clip_probs[pos], blended_clip)
 
-        # Fuse VERITAS (full-scene AI) + DFDC (face-swap specialist) on detected face crops
-        if face_crops:
-            dfdc_probs = self._score_dfdc_faces(face_crops)
-            for k, pos in enumerate(face_indices):
+        # Fuse VERITAS (full-scene AI) + DFDC (face-swap specialist) ONLY on verified close-up faces (>=96px)
+        if closeup_face_crops:
+            dfdc_probs = self._score_dfdc_faces(closeup_face_crops)
+            for k, pos in enumerate(closeup_face_indices):
                 vp = float(frame_probs[pos])
                 dp = float(dfdc_probs[k])
                 frame_probs[pos] = 0.55 * max(vp, dp) + 0.45 * (0.5 * vp + 0.5 * dp)
@@ -194,16 +197,16 @@ class VeritasVideoInference:
         consistency_score = max(0.0, min(100.0, 100.0 - (flicker * 2.2 + volatility * 1.4)))
 
         mean_ai = float(np.mean(frame_probs_list))
+        median_ai = float(np.median(frame_probs_list))
+        robust_ai = 0.65 * mean_ai + 0.35 * median_ai
         peak_ai = float(np.max(frame_probs_list))
-        ai_frames = sum(1 for p in frame_probs_list if p >= ENSEMBLE_THRESHOLD * 100.0)
+        ai_frames = sum(1 for p in frame_probs_list if p >= 42.0)
         ai_ratio = ai_frames / len(frame_probs_list)
 
-        # Flag as AI/Deepfake if average >= 40%, OR if sustained high-confidence splice peaks occur
-        video_cutoff = max(40.0, ENSEMBLE_THRESHOLD * 100.0)
+        # Flag as AI/Deepfake if robust score >= 42%, OR if sustained high-confidence splice peaks occur
         is_ai = (
-            (mean_ai >= video_cutoff)
-            or (mean_ai >= 34.0 and peak_ai >= 80.0 and ai_ratio >= 0.50)
-            or (mean_ai >= 34.0 and peak_ai >= 80.0 and (flicker >= 14.0 or consistency_score <= 45.0))
+            (robust_ai >= 42.0)
+            or (mean_ai >= 36.0 and peak_ai >= 82.0 and ai_ratio >= 0.55)
         )
 
         return {
